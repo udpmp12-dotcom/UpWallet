@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancela corridas viejas del mismo branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  check:
+    name: Tipos, lint, pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      # Simulador oficial de Stripe: valida cada peticion contra la API real
+      stripe-mock:
+        image: stripe/stripe-mock:latest
+        ports: ["12111:12111"]
+    env:
+      # La suite crea y destruye su propia base (loyalty_test) y aplica las migraciones reales
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:postgres@localhost:5432/postgres
+      STRIPE_MOCK_URL: http://localhost:12111
+    steps:
+      # Recomendado: fijar estas acciones a un SHA de commit en vez de a una etiqueta
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Pruebas
+        run: npm test
+      - name: Build (sin variables de entorno ni secretos)
+        run: npm run build
+      - name: Auditoria de dependencias de produccion
+        run: npm run audit:prod
+
+  container:
+    name: Imagenes Docker y prueba de humo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen de la app
+        run: docker build --target runner -t loyalty-cards:ci .
+      - name: Construir imagen de migraciones
+        run: docker build --target migrate -t loyalty-cards:ci-migrate .
+      - name: Prueba de humo (migrar, arrancar, health, rol sin privilegios)
+        env:
+          PGPASSWORD: postgres
+          APP_IMAGE: loyalty-cards:ci
+          MIGRATE_IMAGE: loyalty-cards:ci-migrate
+        run: scripts/smoke-container.sh

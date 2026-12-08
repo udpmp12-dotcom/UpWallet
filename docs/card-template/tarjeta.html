@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantilla de tarjeta de lealtad · UpWallet</title>
+<!-- Fuentes. Para cambiarlas: editar este <link> y --font-display / --font-text abajo.
+     Alternativa del documento v3: Fraunces (opsz,wght@9..144,700) + Inter (wght@500;600). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   A. TOKENS DEL NEGOCIO  (lo único que cambia por negocio)
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  --brand: #4A0D2E;                 /* color de marca. También es el backgroundColor del pase */
+
+  --font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;   /* titular, nombre, cifras */
+  --font-text:    'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;   /* etiquetas, pie */
+  --w-display: 800;                 /* peso del titular, nombre y cifras */
+  --w-label: 600;                   /* etiquetas */
+  --w-text: 500;                    /* pie */
+
+  /* Textos. {n} = número de casillas / visitas faltantes según el caso */
+  --t-eyebrow:       "Recompensas";                       /* fijo de plantilla */
+  --t-stamps-label:  "Visitas";                           /* fijo de plantilla. Igual que el campo del pase */
+  --t-client-label:  "Cliente";                           /* fijo de plantilla */
+  --t-headline:      "Su próximo café, gratis.";          /* negocio · máx. 40 car., 2 líneas */
+  --t-footer:        "{n} visitas · 1 café gratis";       /* negocio · máx. 40 car., 1 línea */
+  --t-client:        "Raúl";                              /* cliente (dinámico) */
+  --t-missing-one:   "Te falta 1 visita";
+  --t-missing-many:  "Te faltan {n} visitas";
+  --t-ready:         "Premio listo para canjear";
+  --t-qr-hint:       "Sube el brillo";
+
+/* ═══════════════════════════════════════════════════════════════════
+   B. COLORES DERIVADOS  (los calcula el script a partir de --brand;
+      aquí van los valores de ejemplo para #4A0D2E)
+   ═══════════════════════════════════════════════════════════════════ */
+  --fg: #FFF6E8;                          /* blanco-crema u oscuro, el que más contraste dé con --brand */
+  --tile-fill: var(--fg);                 /* casilla llena */
+  --tile-icon: var(--brand);              /* icono dentro de casilla llena (en el strip: recorte transparente) */
+  --tile-empty-stroke: rgba(255,246,232,.6);   /* contorno de casilla vacía = --fg al 60 % */
+  --halo: rgba(255,246,232,.28);          /* aro del premio disponible = --fg al 28 % */
+  --qr-bg: #FFF6E8;                       /* el QR siempre oscuro sobre claro */
+  --qr-ink: #1B0A14;
+
+/* ═══════════════════════════════════════════════════════════════════
+   C. MEDIDAS DEL LIENZO (px en el lienzo de 1024 × 1536)
+   ═══════════════════════════════════════════════════════════════════ */
+  --card-w: 1024px;   --card-h: 1536px;   --card-r: 50px;   --pad: 64px;
+  --logo: 190px;                          /* insignia / logo, cuadrado */
+  --label-size: 36px;                     /* texto mínimo */
+  --headline-size: 92px;  --headline-h: 188px;     /* 2 líneas reservadas siempre; baja solo si no cabe (mín. 56) */
+  --label-row-h: 44px;
+  --grid-h: 356px;        --grid-gap: 20px;        /* área de casillas: 2 × 168 + 20 */
+  --tile-max: 168px;      --ring: 5px;   --icon-ratio: .6;   --halo-w: 8px;
+  --divider-h: 2px;
+  --bottom-h: 400px;      --qr-box: 400px;   --qr-symbol: 315px;   /* 45 módulos × 7 px */
+  --footer-h: 44px;
+  --client-size: 112px;   --pill-h: 68px;
+  /* huecos verticales (suman 184 con las alturas de arriba: 64 + 190 + … + 64 = 1536) */
+  --g-logo-headline: 30px;  --g-headline-label: 38px;  --g-label-grid: 18px;
+  --g-grid-divider: 42px;   --g-divider-bottom: 32px;  --g-bottom-footer: 24px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   D. ESTRUCTURA DE LA TARJETA
+   ═══════════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box}
+.card{width:var(--card-w);height:var(--card-h);padding:var(--pad);border-radius:var(--card-r);background:var(--brand);color:var(--fg);
+  font-family:var(--font-text);display:flex;flex-direction:column;overflow:hidden;transform-origin:0 0}
+.top{height:var(--logo);flex:none;display:flex;align-items:center;justify-content:space-between}
+.logo{width:var(--logo);height:var(--logo);flex:none;color:var(--fg)}
+.logo svg{display:block;width:100%;height:100%}
+.eyebrow{font-size:var(--label-size);font-weight:var(--w-label);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+.headline{margin:var(--g-logo-headline) 0 0;height:var(--headline-h);flex:none;overflow:hidden;font-family:var(--font-display);
+  font-size:var(--headline-size);line-height:1.02;font-weight:var(--w-display);letter-spacing:-.025em}
+.label-row{margin-top:var(--g-headline-label);height:var(--label-row-h);flex:none;display:flex;align-items:center;justify-content:space-between}
+.stamps-label{font-size:var(--label-size);font-weight:var(--w-label);letter-spacing:.2em;text-transform:uppercase}
+.count{font-family:var(--font-display);font-size:48px;font-weight:var(--w-display);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.grid{margin-top:var(--g-label-grid);height:var(--grid-h);flex:none;display:flex;flex-direction:column;justify-content:center;gap:var(--grid-gap)}
+.row{display:flex;justify-content:center;gap:var(--grid-gap)}
+.divider{margin-top:var(--g-grid-divider);height:var(--divider-h);flex:none;background:var(--fg);opacity:.9}
+.bottom{margin-top:var(--g-divider-bottom);height:var(--bottom-h);flex:none;display:flex;justify-content:space-between;align-items:stretch;gap:32px}
+.left{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.client-label{font-size:34px;font-weight:var(--w-label);letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.client{margin-top:8px;font-family:var(--font-display);font-size:var(--client-size);line-height:1.05;font-weight:var(--w-display);letter-spacing:-.02em;
+  text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{align-self:flex-start;height:var(--pill-h);padding:0 30px;border-radius:calc(var(--pill-h)/2);display:flex;align-items:center;
+  font-size:34px;font-weight:700;white-space:nowrap;border:3px solid var(--tile-empty-stroke)}
+.pill.ready{background:var(--tile-fill);color:var(--brand);border-color:transparent}
+.qr-box{width:var(--qr-box);height:var(--qr-box);flex:none;border:0;padding:0;border-radius:28px;background:var(--qr-bg);cursor:pointer;
+  display:flex;align-items:center;justify-content:center}
+.qr-box svg{display:block;width:var(--qr-symbol);height:var(--qr-symbol)}
+.footer{margin-top:var(--g-bottom-footer);height:var(--footer-h);flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:var(--label-size);font-weight:var(--w-text);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Casillas: 4 estados ─────────────────────────────────────────── */
+.tile{width:var(--tile-d);height:var(--tile-d);flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tile-icon)}
+.tile .ico{display:block;width:calc(var(--tile-d) * var(--icon-ratio));height:calc(var(--tile-d) * var(--icon-ratio))}
+.tile.lleno{background:var(--tile-fill)}
+.tile.vacio{border:var(--ring) solid var(--tile-empty-stroke)}
+.tile.premio-pendiente{border:var(--ring) solid var(--tile-empty-stroke);color:var(--tile-fill)}
+.tile.premio-disponible{background:var(--tile-fill);box-shadow:0 0 0 var(--halo-w) var(--halo)}
+
+/* ── QR a pantalla completa (doc v3, 3.5) ────────────────────────── */
+.qr-full{position:fixed;inset:0;z-index:50;background:var(--qr-bg);color:var(--qr-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:28px;cursor:pointer;font-family:var(--font-text)}
+.qr-full[hidden]{display:none}
+.qr-full .hint{font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.qr-full svg{display:block}
+
+/* ═══════════════════════════════════════════════════════════════════
+   E. PÁGINA DE PRUEBA (selectores). No forma parte de la tarjeta.
+   ═══════════════════════════════════════════════════════════════════ */
+body{margin:0;background:#E9E5DE;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1B0A14}
+.page{display:flex;gap:28px;padding:24px;align-items:flex-start;flex-wrap:wrap}
+.panel{width:300px;flex:none;background:#fff;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:24px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.panel h2{margin:0;font-size:15px}
+.panel label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.panel input[type=text]{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #cfc8bd;border-radius:8px}
+.panel .val{font-weight:400;color:#5b5163}
+.swatches{display:flex;gap:8px;align-items:center}
+.swatches button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bbb;cursor:pointer;padding:0}
+.swatches input[type=color]{width:38px;height:30px;padding:0;border:0;background:none}
+.check{flex-direction:row !important;align-items:center;gap:8px !important;font-weight:500 !important}
+.stage-wrap{flex:1 1 360px;min-width:320px}
+.stage{overflow:hidden;border-radius:calc(var(--card-r) * var(--s,1))}
+@media (max-width:760px){.panel{position:static;width:100%}}
+</style>
+</head>
+<body>
+
+<!-- Iconos (los mismos que sello-lleno.svg, premio.svg e insignia.svg) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M46.49 9.08L38.85 23.08L23.17 18.49L22.4 18.42L22.01 18.44L21.25 18.6L20.53 18.9L19.88 19.33L19.59 19.59L19.1 20.2L18.9 20.53L18.6 21.25L18.44 22.01L18.42 22.4L18.49 23.17L23.08 38.85L8.75 46.69L8.44 46.93L7.89 47.48L7.46 48.13L7.17 48.85L7.02 49.61L7 50L7.02 50.39L7.17 51.15L7.46 51.87L7.66 52.21L8.15 52.81L8.75 53.31L23.08 61.15L18.49 76.83L18.42 77.6L18.44 77.99L18.6 78.75L18.9 79.47L19.1 79.8L19.59 80.41L20.2 80.9L20.88 81.27L21.25 81.4L22.01 81.56L22.4 81.58L23.17 81.51L38.85 76.92L46.69 91.25L47.19 91.85L47.79 92.34L48.13 92.54L48.85 92.83L49.61 92.98L50 93L50.39 92.98L51.15 92.83L51.87 92.54L52.21 92.34L52.81 91.85L53.31 91.25L61.15 76.92L76.83 81.51L77.6 81.58L77.99 81.56L78.75 81.4L79.12 81.27L79.8 80.9L80.41 80.41L80.67 80.12L81.1 79.47L81.4 78.75L81.56 77.99L81.58 77.6L81.51 76.83L76.92 61.15L91.25 53.31L91.85 52.81L92.34 52.21L92.54 51.87L92.83 51.15L92.98 50.39L93 50L92.98 49.61L92.83 48.85L92.54 48.13L92.34 47.79L91.85 47.19L91.25 46.69L76.92 38.85L81.51 23.17L81.58 22.4L81.56 22.01L81.4 21.25L81.27 20.88L80.9 20.2L80.67 19.88L80.12 19.33L79.47 18.9L78.75 18.6L77.99 18.44L77.6 18.42L76.83 18.49L61.15 23.08L53.51 9.08L53.31 8.75L52.81 8.15L52.21 7.66L51.87 7.46L51.15 7.17L50.77 7.08L50 7L49.23 7.08L48.48 7.3L47.79 7.66L47.19 8.15L46.93 8.44Z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 100 100"><path fill="currentColor" fill-rule="evenodd" d="M49.58 20.48L48.77 19.03L47.79 17.51L46.74 16.12L45.64 14.86L44.49 13.73L43.29 12.74L42.05 11.87L40.78 11.14L39.48 10.55L38.15 10.1L36.81 9.79L35.46 9.64L34.11 9.64L32.78 9.8L31.48 10.14L31.04 10.29L29.81 10.85L28.66 11.58L27.61 12.45L26.69 13.47L25.89 14.61L25.24 15.85L24.74 17.17L24.46 18.16L24.22 19.5L24.13 20.83L24.19 22.15L24.4 23.44L24.88 25.05L25.39 26.21L26.01 27.3L26.53 28.07L27.52 29.27L28.47 30.22L17.19 30.22L16.21 30.28L15.42 30.42L14.21 30.78L13.47 31.11L12.78 31.51L12.12 31.98L11.51 32.51L10.96 33.09L10.47 33.73L9.88 34.71L9.55 35.45L9.18 36.66L9.04 37.45L8.99 38.25L8.99 47.97L9.04 48.78L9.29 50.02L9.68 51.1L10.27 52.21L10.96 53.14L11.51 53.72L12.49 54.52L13.17 54.95L14.21 55.44L15.23 55.76L15.24 80.79L15.3 81.74L15.46 82.69L15.71 83.61L16.05 84.51L16.31 85.06L16.79 85.89L17.56 86.94L18.22 87.64L18.94 88.27L19.43 88.63L20.25 89.14L21.42 89.7L22 89.9L22.93 90.15L24.21 90.34L25 90.38L75 90.38L76.13 90.31L77.07 90.15L78 89.9L78.89 89.57L79.75 89.14L80.57 88.63L81.06 88.27L81.78 87.64L82.44 86.94L83.21 85.89L83.69 85.06L83.95 84.51L84.29 83.61L84.54 82.69L84.7 81.74L84.77 80.61L84.77 55.76L85.79 55.44L86.83 54.95L87.88 54.25L88.49 53.72L89.26 52.87L89.73 52.21L90.32 51.1L90.71 50.02L90.96 48.78L91.01 47.97L91.01 38.25L90.96 37.45L90.82 36.66L90.61 35.88L90.32 35.13L89.96 34.41L89.53 33.73L88.73 32.75L88.15 32.2L87.51 31.7L86.53 31.11L85.79 30.78L85.03 30.53L83.79 30.28L82.81 30.22L71.53 30.22L72.48 29.27L73.47 28.07L73.99 27.3L74.61 26.21L75.12 25.05L75.6 23.44L75.81 22.15L75.87 20.83L75.78 19.5L75.54 18.16L75.26 17.17L74.76 15.85L74.11 14.61L73.31 13.47L72.39 12.45L71.34 11.58L70.19 10.85L68.96 10.29L68.52 10.14L67.22 9.8L65.89 9.64L64.54 9.64L63.19 9.79L61.85 10.1L60.52 10.55L59.22 11.14L57.95 11.87L56.71 12.74L55.51 13.73L54.36 14.86L53.26 16.12L52.21 17.51L51.23 19.03L50.42 20.48L50 21.33ZM46.48 56L46.48 83.35L25.09 83.35L24.73 83.33L24.21 83.23L23.71 83.02L23.27 82.72L22.73 82.13L22.48 81.66L22.32 81.15L22.27 80.53L22.27 56ZM77.73 56L77.73 80.53L77.72 80.88L77.61 81.41L77.41 81.9L77.11 82.35L76.52 82.88L76.04 83.14L75.53 83.29L74.91 83.35L53.52 83.35L53.52 56ZM44.01 29.7L42.86 29.47L40.65 28.91L39.6 28.58L37.63 27.81L36.72 27.39L35.09 26.48L33.73 25.49L32.67 24.47L32.25 23.97L31.63 22.97L31.28 22L31.16 21L31.19 20.45L31.29 19.87L31.46 19.24L31.69 18.66L31.95 18.18L32.24 17.79L32.54 17.48L33.21 17.01L34.01 16.73L34.47 16.67L34.98 16.66L35.54 16.71L36.15 16.84L36.8 17.05L37.49 17.36L38.21 17.76L38.95 18.27L39.7 18.89L40.46 19.62L41.22 20.48L41.97 21.46L42.7 22.57L43.39 23.82L44.06 25.2L44.67 26.72L45.23 28.38L45.67 29.94ZM55.33 26.72L55.94 25.2L56.61 23.82L57.3 22.57L58.03 21.46L58.78 20.48L59.54 19.62L60.3 18.89L61.05 18.27L61.79 17.76L62.51 17.36L63.2 17.05L63.85 16.84L64.46 16.71L65.02 16.66L65.53 16.67L66.41 16.85L67.14 17.22L67.76 17.79L68.05 18.18L68.31 18.66L68.54 19.24L68.71 19.87L68.81 20.45L68.84 21L68.81 21.51L68.57 22.48L68.09 23.46L67.33 24.47L66.27 25.49L64.91 26.48L63.28 27.39L62.37 27.81L60.4 28.58L58.26 29.21L57.14 29.47L55.99 29.7L54.33 29.94L54.77 28.38ZM83.04 37.28L83.46 37.45L83.72 37.68L83.93 38.09L83.98 38.51L83.97 47.91L83.89 48.25L83.78 48.45L83.55 48.7L83.26 48.88L82.73 48.97L53.52 48.97L53.52 37.25ZM46.48 48.97L17.27 48.97L16.85 48.92L16.64 48.83L16.36 48.63L16.16 48.35L16.04 48.03L16.03 38.31L16.11 37.98L16.28 37.68L16.45 37.52L16.74 37.35L17.27 37.25L46.48 37.25Z"/></symbol>
+    <symbol id="i-badge" viewBox="0 0 200 200"><path fill="currentColor" fill-rule="evenodd" d="M124.77 25.58L124.47 24.6L124.26 24.14L123.69 23.29L123.35 22.91L122.56 22.27L122.12 22L121.18 21.61L120.18 21.41L119.16 21.41L118.16 21.61L117.68 21.79L117.22 22L116.37 22.57L115.99 22.91L115.58 23.38L112.18 22.75L108.23 22.24L104.15 21.91L100.06 21.8L95.85 21.91L91.77 22.24L87.71 22.77L83.69 23.52L79.82 24.45L75.89 25.61L72.03 26.97L68.25 28.54L64.55 30.3L60.85 32.31L57.36 34.45L53.99 36.77L50.74 39.26L47.63 41.93L44.66 44.75L41.85 47.72L39.19 50.83L36.7 54.08L34.39 57.46L32.25 60.95L30.3 64.55L28.54 68.25L27.02 71.92L25.65 75.78L24.45 79.82L23.5 83.8L22.75 87.82L22.22 91.88L21.9 95.96L21.8 100.06L21.91 104.15L22.24 108.23L22.77 112.29L23.52 116.31L24.48 120.3L25.61 124.11L26.97 127.97L28.54 131.75L30.3 135.45L32.25 139.05L34.39 142.54L36.7 145.92L39.19 149.17L41.85 152.28L44.66 155.25L47.72 158.15L50.83 160.81L54.08 163.3L57.46 165.61L60.95 167.75L64.55 169.7L68.25 171.46L72.03 173.03L75.78 174.35L79.7 175.52L83.69 176.48L87.71 177.23L91.77 177.76L95.85 178.09L99.94 178.2L104.04 178.1L108.12 177.78L112.18 177.25L116.2 176.5L120.18 175.55L124.11 174.39L128.08 172.98L131.86 171.42L135.55 169.65L139.15 167.69L142.54 165.61L145.92 163.3L149.17 160.81L152.37 158.07L155.34 155.25L158.15 152.28L160.81 149.17L163.3 145.92L165.61 142.54L167.69 139.15L169.65 135.55L171.42 131.86L172.98 128.08L174.14 124.81L174.92 124.65L175.4 124.47L175.86 124.26L176.71 123.69L177.09 123.35L177.73 122.56L178 122.12L178.39 121.18L178.59 120.18L178.59 119.16L178.51 118.66L178.21 117.68L178 117.22L177.43 116.37L176.71 115.65L175.86 115.08L175.4 114.87L174.42 114.57L173.41 114.47L172.4 114.57L171.42 114.87L170.96 115.08L170.52 115.35L169.73 115.99L169.09 116.78L168.61 117.68L168.31 118.66L168.21 119.67L168.31 120.68L168.61 121.66L169.09 122.56L169.39 122.97L169.93 123.53L168.9 126.45L167.42 130.02L165.76 133.5L163.91 136.9L161.89 140.19L159.7 143.38L157.35 146.44L154.84 149.38L152.18 152.18L149.38 154.84L146.44 157.35L143.38 159.7L140.19 161.89L136.9 163.91L133.5 165.76L130.02 167.42L126.45 168.9L122.81 170.19L119.1 171.28L115.34 172.19L111.54 172.89L107.71 173.39L103.86 173.7L100 173.8L96.14 173.7L92.29 173.39L88.46 172.89L84.66 172.19L80.9 171.28L77.19 170.19L73.55 168.9L69.98 167.42L66.5 165.76L63.1 163.91L59.81 161.89L56.62 159.7L53.56 157.35L50.62 154.84L47.82 152.18L45.16 149.38L42.65 146.44L40.3 143.38L38.11 140.19L36.09 136.9L34.24 133.5L32.58 130.02L31.1 126.45L29.81 122.81L28.72 119.1L27.81 115.34L27.11 111.54L26.61 107.71L26.3 103.86L26.2 100L26.3 96.14L26.61 92.29L27.11 88.46L27.81 84.66L28.72 80.9L29.81 77.19L31.1 73.55L32.58 69.98L34.24 66.5L36.09 63.1L38.11 59.81L40.3 56.62L42.65 53.56L45.16 50.62L47.82 47.82L50.62 45.16L53.56 42.65L56.62 40.3L59.81 38.11L63.1 36.09L66.5 34.24L69.98 32.58L73.55 31.1L77.19 29.81L80.9 28.72L84.66 27.81L88.46 27.11L92.29 26.61L96.14 26.3L100 26.2L103.86 26.3L107.71 26.61L111.54 27.11L114.59 27.67L114.87 28.58L115.35 29.48L115.99 30.27L116.78 30.91L117.22 31.18L118.16 31.57L119.16 31.76L120.18 31.76L121.18 31.57L122.12 31.18L122.97 30.61L123.69 29.89L124.26 29.04L124.47 28.58L124.77 27.6L124.87 26.59ZM195.74 92.94L195.28 88.25L194.59 83.59L193.67 78.97L192.52 74.4L191.15 69.89L189.57 65.45L187.76 61.1L185.75 56.84L183.53 52.68L181.11 48.64L178.49 44.72L175.68 40.94L172.69 37.3L169.53 33.8L166.2 30.47L162.7 27.31L159.06 24.32L155.28 21.51L151.36 18.89L147.32 16.47L143.16 14.25L138.9 12.24L134.55 10.43L130.11 8.85L125.6 7.48L121.03 6.33L116.41 5.41L111.75 4.72L107.06 4.26L102.36 4.03L97.64 4.03L92.94 4.26L88.25 4.72L83.59 5.41L78.97 6.33L74.4 7.48L69.89 8.85L65.45 10.43L61.1 12.24L56.84 14.25L52.68 16.47L48.64 18.89L44.72 21.51L40.94 24.32L37.3 27.31L33.8 30.47L30.47 33.8L27.31 37.3L24.32 40.94L21.51 44.72L18.89 48.64L16.47 52.68L14.25 56.84L12.24 61.1L10.43 65.45L8.85 69.89L7.48 74.4L6.33 78.97L5.41 83.59L4.72 88.25L4.26 92.94L4.03 97.64L4.03 102.36L4.26 107.06L4.72 111.75L5.41 116.41L6.33 121.03L7.48 125.6L8.85 130.11L10.43 134.55L12.24 138.9L14.25 143.16L16.47 147.32L18.89 151.36L21.51 155.28L24.32 159.06L27.31 162.7L30.47 166.2L33.8 169.53L37.3 172.69L40.94 175.68L44.72 178.49L48.64 181.11L52.68 183.53L56.84 185.75L61.1 187.76L65.45 189.57L69.89 191.15L74.4 192.52L78.97 193.67L83.59 194.59L88.25 195.28L92.94 195.74L97.64 195.97L102.36 195.97L107.06 195.74L111.75 195.28L116.41 194.59L121.03 193.67L125.6 192.52L130.11 191.15L134.55 189.57L138.9 187.76L143.16 185.75L147.32 183.53L151.36 181.11L155.28 178.49L159.06 175.68L162.7 172.69L166.2 169.53L169.53 166.2L172.69 162.7L175.68 159.06L178.49 155.28L181.11 151.36L183.53 147.32L185.75 143.16L187.76 138.9L189.57 134.55L191.15 130.11L192.52 125.6L193.67 121.03L194.59 116.41L195.28 111.75L195.74 107.06L195.97 102.36L195.97 97.64ZM191.25 106.73L190.81 111.2L190.15 115.64L189.28 120.05L188.19 124.4L186.88 128.7L185.37 132.93L183.65 137.08L181.73 141.14L179.61 145.1L177.3 148.95L174.81 152.69L172.13 156.29L169.28 159.77L166.27 163.09L163.09 166.27L159.77 169.28L156.29 172.13L152.69 174.81L148.95 177.3L145.1 179.61L141.14 181.73L137.08 183.65L132.93 185.37L128.7 186.88L124.4 188.19L120.05 189.28L115.64 190.15L111.2 190.81L106.73 191.25L102.25 191.47L97.75 191.47L93.27 191.25L88.8 190.81L84.36 190.15L79.95 189.28L75.6 188.19L71.3 186.88L67.07 185.37L62.92 183.65L58.86 181.73L54.9 179.61L51.05 177.3L47.31 174.81L43.71 172.13L40.23 169.28L36.91 166.27L33.73 163.09L30.72 159.77L27.87 156.29L25.19 152.69L22.7 148.95L20.39 145.1L18.27 141.14L16.35 137.08L14.63 132.93L13.12 128.7L11.81 124.4L10.72 120.05L9.85 115.64L9.19 111.2L8.75 106.73L8.53 102.25L8.53 97.75L8.75 93.27L9.19 88.8L9.85 84.36L10.72 79.95L11.81 75.6L13.12 71.3L14.63 67.07L16.35 62.92L18.27 58.86L20.39 54.9L22.7 51.05L25.19 47.31L27.87 43.71L30.72 40.23L33.73 36.91L36.91 33.73L40.23 30.72L43.71 27.87L47.31 25.19L51.05 22.7L54.9 20.39L58.86 18.27L62.92 16.35L67.07 14.63L71.3 13.12L75.6 11.81L79.95 10.72L84.36 9.85L88.8 9.19L93.27 8.75L97.75 8.53L102.25 8.53L106.73 8.75L111.2 9.19L115.64 9.85L120.05 10.72L124.4 11.81L128.7 13.12L132.93 14.63L137.08 16.35L141.14 18.27L145.1 20.39L148.95 22.7L152.69 25.19L156.29 27.87L159.77 30.72L163.09 33.73L166.27 36.91L169.28 40.23L172.13 43.71L174.81 47.31L177.3 51.05L179.61 54.9L181.73 58.86L183.65 62.92L185.37 67.07L186.88 71.3L188.19 75.6L189.28 79.95L190.15 84.36L190.81 88.8L191.25 93.27L191.47 97.75L191.47 102.25ZM72.4 68.42L72.01 68.44L71.25 68.6L70.53 68.9L69.88 69.33L69.59 69.59L69.1 70.2L68.9 70.53L68.6 71.25L68.44 72.01L68.42 72.4L68.49 73.17L73.08 88.85L58.75 96.69L58.44 96.93L57.89 97.48L57.46 98.13L57.17 98.85L57.02 99.61L57 100L57.02 100.39L57.17 101.15L57.46 101.87L57.66 102.21L58.15 102.81L58.75 103.31L73.08 111.15L68.49 126.83L68.42 127.6L68.44 127.99L68.6 128.75L68.9 129.47L69.1 129.8L69.59 130.41L70.2 130.9L70.88 131.27L71.25 131.4L72.01 131.56L72.4 131.58L73.17 131.51L88.85 126.92L96.69 141.25L97.19 141.85L97.79 142.34L98.13 142.54L98.85 142.83L99.61 142.98L100 143L100.39 142.98L101.15 142.83L101.87 142.54L102.21 142.34L102.81 141.85L103.31 141.25L111.15 126.92L126.83 131.51L127.6 131.58L127.99 131.56L128.75 131.4L129.12 131.27L129.8 130.9L130.41 130.41L130.67 130.12L131.1 129.47L131.4 128.75L131.56 127.99L131.58 127.6L131.51 126.83L126.92 111.15L141.25 103.31L141.85 102.81L142.34 102.21L142.54 101.87L142.83 101.15L142.98 100.39L143 100L142.98 99.61L142.83 98.85L142.54 98.13L142.34 97.79L141.85 97.19L141.25 96.69L126.92 88.85L131.51 73.17L131.58 72.4L131.56 72.01L131.4 71.25L131.27 70.88L130.9 70.2L130.67 69.88L130.12 69.33L129.47 68.9L128.75 68.6L127.99 68.44L127.6 68.42L126.83 68.49L111.15 73.08L103.31 58.75L102.81 58.15L102.21 57.66L101.87 57.46L101.15 57.17L100.77 57.08L100 57L99.23 57.08L98.48 57.3L97.79 57.66L97.19 58.15L96.93 58.44L96.49 59.08L88.85 73.08L73.17 68.49Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <aside class="panel" aria-label="Selectores de prueba">
+    <h2>Selectores de prueba</h2>
+    <label>Casillas N (2 a 12) <span class="val" id="vN"></span>
+      <input type="range" id="inN" min="2" max="12" step="1" value="10"></label>
+    <label>Visitas actuales (0 a N) <span class="val" id="vV"></span>
+      <input type="range" id="inV" min="0" max="10" step="1" value="7"></label>
+    <label>Color de marca
+      <div class="swatches" id="swatches">
+        <button type="button" data-c="#4A0D2E" style="background:#4A0D2E" aria-label="Vino"></button>
+        <button type="button" data-c="#0F3D2E" style="background:#0F3D2E" aria-label="Verde"></button>
+        <button type="button" data-c="#1D2B6B" style="background:#1D2B6B" aria-label="Azul"></button>
+        <button type="button" data-c="#C2410C" style="background:#C2410C" aria-label="Naranja"></button>
+        <button type="button" data-c="#F2C94C" style="background:#F2C94C" aria-label="Amarillo (claro)"></button>
+        <input type="color" id="inBrand" value="#4a0d2e" aria-label="Otro color">
+      </div></label>
+    <label class="check"><input type="checkbox" id="inBadge"> Sin logo: usar la insignia por defecto</label>
+    <label>Titular (máx. 40) <input type="text" id="inHeadline" maxlength="60"></label>
+    <label>Pie (máx. 40; {n} = casillas) <input type="text" id="inFooter" maxlength="60"></label>
+    <label>Nombre del cliente <input type="text" id="inClient" maxlength="40"></label>
+  </aside>
+
+  <main class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <section class="card" id="card" aria-label="Tarjeta de lealtad">
+        <header class="top">
+          <div class="logo" id="logo"></div>
+          <div class="eyebrow" id="eyebrow"></div>
+        </header>
+        <h1 class="headline" id="headline"></h1>
+        <div class="label-row"><span class="stamps-label" id="stampsLabel"></span><span class="count" id="count"></span></div>
+        <div class="grid" id="grid" role="img" aria-label=""></div>
+        <div class="divider"></div>
+        <div class="bottom">
+          <div class="left">
+            <div><div class="client-label" id="clientLabel"></div><div class="client" id="client"></div></div>
+            <div class="pill" id="pill"></div>
+          </div>
+          <button type="button" class="qr-box" id="qrBtn" aria-label="Ampliar el código QR">
+            <svg viewBox="0 0 45 45" shape-rendering="crispEdges" aria-hidden="true"><path id="qrPath" fill="var(--qr-ink)" d=""/></svg>
+          </button>
+        </div>
+        <div class="footer" id="footer"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="qr-full" id="qrFull" hidden role="dialog" aria-label="Código QR ampliado">
+  <div class="hint" id="qrHint"></div>
+  <svg id="qrBig" viewBox="0 0 45 45" shape-rendering="crispEdges" aria-hidden="true"><path id="qrPathBig" fill="var(--qr-ink)" d=""/></svg>
+</div>
+
+<script>
+/* Logo de ejemplo del negocio (en producción: la imagen que sube el dueño) */
+window.__SAMPLE_LOGO__ = '<svg viewBox="0 0 200 200" role="img" aria-label="Logo de ejemplo"><defs><path id="arc-ej" d="M38.2 83.4 A64 64 0 1 1 132 155.4" fill="none"/></defs><text font-size="21" font-weight="700" letter-spacing="2.4" fill="currentColor" style="font-family:var(--font-display)"><textPath href="#arc-ej" startOffset="0" textLength="246" lengthAdjust="spacing">MELETO ES CAFÉ</textPath></text><path d="M111.5 165 A66 66 0 0 1 38 122.6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="124.7" cy="161.2" r="4.5" fill="currentColor"/><circle cx="34.6" cy="109.2" r="4.5" fill="currentColor"/><text x="100" y="123" text-anchor="middle" font-size="80" font-weight="800" fill="currentColor" style="font-family:var(--font-display)">M</text></svg>';
+</script>
+<script>
+(() => {
+  'use strict';
+  /* ── Configuración ─────────────────────────────────────────────── */
+  const CFG = {
+    MAX_PER_ROW: 6,          // columnas máximas
+    FORCE_TWO_ROWS: false,   // true = siempre 2 filas (aun con N ≤ 6)
+    CREAM: '#FFF6E8',
+    DARK: '#1B0A14',
+    SOFT: 0.6,               // contorno de casilla vacía
+    HALO: 0.28,              // aro del premio disponible
+    QR_MODULES: 45
+  };
+
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const readVar = (k) => getComputedStyle(root).getPropertyValue(k).trim().replace(/^"([\s\S]*)"$/, '$1');
+  const px = (k) => parseFloat(getComputedStyle(root).getPropertyValue(k));
+  const cssString = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
+
+  const state = {
+    n: 10, v: 7,
+    brand: readVar('--brand'),
+    badge: false,
+    headline: readVar('--t-headline'),
+    footer: readVar('--t-footer'),
+    client: readVar('--t-client')
+  };
+
+  /* ── Colores derivados ─────────────────────────────────────────── */
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = (h) => { const [r, g, b] = rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function applyBrand() {
+    const brand = /^#[0-9a-fA-F]{6}$/.test(state.brand) ? state.brand : '#4A0D2E';
+    const fg = ratio(brand, CFG.CREAM) >= ratio(brand, CFG.DARK) ? CFG.CREAM : CFG.DARK;
+    const [r, g, b] = rgb(fg);
+    const s = root.style;
+    s.setProperty('--brand', brand);
+    s.setProperty('--fg', fg);
+    s.setProperty('--tile-fill', 'var(--fg)');
+    s.setProperty('--tile-icon', 'var(--brand)');
+    s.setProperty('--tile-empty-stroke', `rgba(${r},${g},${b},${CFG.SOFT})`);
+    s.setProperty('--halo', `rgba(${r},${g},${b},${CFG.HALO})`);
+  }
+
+  /* ── Reparto de casillas: UNA sola función (web y strip) ───────── */
+  // filas = ceil(N / 6); por fila = ceil(N / filas); la última fila lleva el resto; filas centradas.
+  function layout(n) {
+    const rows = CFG.FORCE_TWO_ROWS ? 2 : Math.ceil(n / CFG.MAX_PER_ROW);
+    const per = Math.ceil(n / rows);
+    const out = []; let left = n;
+    for (let r = 0; r < rows; r++) { const k = Math.min(per, left); out.push(k); left -= k; }
+    return out;
+  }
+  // Estado de la casilla i (0..N-1): la última es el premio.
+  function tileState(i, n, v) {
+    if (i < n - 1) return i < v ? 'lleno' : 'vacio';
+    return v >= n ? 'premio-disponible' : 'premio-pendiente';
+  }
+
+  /* ── QR ilustrativo (45 módulos). El real lo genera la app. ────── */
+  function buildQr(N) {
+    const g = Array.from({ length: N }, () => new Array(N).fill(0));
+    let seed = 20261103;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g[y][x] = rnd() < 0.5 ? 1 : 0;
+    const put = (cx, cy, size, fn) => {
+      const h = (size - 1) / 2;
+      for (let dy = -h; dy <= h; dy++) for (let dx = -h; dx <= h; dx++) {
+        const x = cx + dx, y = cy + dy;
+        if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = fn(Math.max(Math.abs(dx), Math.abs(dy)));
+      }
+    };
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const x = cx + dx, y = cy + dy;
+        if (x >= 0 && y >= 0 && x < N && y < N) g[y][x] = 0;
+      }
+      put(cx, cy, 7, (r) => (r === 3 || r <= 1 ? 1 : 0));
+    };
+    finder(3, 3); finder(N - 4, 3); finder(3, N - 4);
+    for (let i = 8; i < N - 8; i++) { g[6][i] = i % 2 === 0 ? 1 : 0; g[i][6] = i % 2 === 0 ? 1 : 0; }
+    [[22, 22], [38, 22], [22, 38], [38, 38]].forEach(([x, y]) => put(x, y, 5, (r) => (r === 2 || r === 0 ? 1 : 0)));
+    let d = '';
+    for (let y = 0; y < N; y++) {
+      let x = 0;
+      while (x < N) {
+        if (g[y][x]) { let w = 1; while (x + w < N && g[y][x + w]) w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w; } else x++;
+      }
+    }
+    return d;
+  }
+  const QR = buildQr(CFG.QR_MODULES);
+
+  /* ── Pintado ───────────────────────────────────────────────────── */
+  function renderLogo() {
+    const el = $('logo');
+    el.innerHTML = state.badge
+      ? '<svg viewBox="0 0 200 200" role="img" aria-label="Insignia"><use href="#i-badge"/></svg>'
+      : window.__SAMPLE_LOGO__;
+  }
+
+  function renderGrid() {
+    const n = state.n, v = Math.min(state.v, n);
+    const rows = layout(n);
+    const cols = Math.max(...rows);
+    const gridW = px('--card-w') - 2 * px('--pad');
+    const gap = px('--grid-gap');
+    const d = Math.min(px('--tile-max'), Math.floor((gridW - (cols - 1) * gap) / cols));
+    const grid = $('grid');
+    grid.style.setProperty('--tile-d', d + 'px');
+    grid.textContent = '';
+    let i = 0;
+    rows.forEach((k) => {
+      const row = document.createElement('div'); row.className = 'row';
+      for (let c = 0; c < k; c++, i++) {
+        const st = tileState(i, n, v);
+        const t = document.createElement('div'); t.className = 'tile ' + st; t.dataset.estado = st;
+        if (st === 'lleno') t.innerHTML = '<svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-star"/></svg>';
+        if (st === 'premio-pendiente' || st === 'premio-disponible') t.innerHTML = '<svg class="ico" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-gift"/></svg>';
+        row.appendChild(t);
+      }
+      grid.appendChild(row);
+    });
+    grid.setAttribute('aria-label', `${v} de ${n} visitas`);
+  }
+
+  function fitHeadline() {
+    const h = $('headline');
+    const base = px('--headline-size');
+    let s = base;
+    h.style.fontSize = s + 'px';
+    while (h.scrollHeight > h.clientHeight + 1 && s > 56) { s -= 2; h.style.fontSize = s + 'px'; }
+  }
+
+  // El nombre baja de tamaño (hasta 48 px) antes de cortarse con "…"
+  function fitClient() {
+    const c = $('client');
+    let s = px('--client-size');
+    c.style.fontSize = s + 'px';
+    while (c.scrollWidth > c.clientWidth + 1 && s > 48) { s -= 4; c.style.fontSize = s + 'px'; }
+  }
+
+  function render() {
+    const n = state.n, v = Math.min(state.v, n), missing = n - v;
+    applyBrand();
+    $('eyebrow').textContent = readVar('--t-eyebrow');
+    $('stampsLabel').textContent = readVar('--t-stamps-label');
+    $('clientLabel').textContent = readVar('--t-client-label');
+    $('headline').textContent = state.headline;
+    $('client').textContent = state.client;
+    $('footer').textContent = state.footer.replace(/\{n\}/g, n);
+    $('count').textContent = `${v} / ${n}`;
+    const pill = $('pill');
+    const ready = v >= n;
+    pill.className = 'pill' + (ready ? ' ready' : '');
+    pill.textContent = ready ? readVar('--t-ready') : (missing === 1 ? readVar('--t-missing-one') : readVar('--t-missing-many').replace(/\{n\}/g, missing));
+    $('qrHint').textContent = readVar('--t-qr-hint');
+    renderLogo();
+    renderGrid();
+    fitHeadline();
+    fitClient();
+    $('vN').textContent = n; $('vV').textContent = v;
+    fit();
+  }
+
+  /* ── Escala de la tarjeta al ancho disponible ──────────────────── */
+  function fit() {
+    const w = px('--card-w'), h = px('--card-h');
+    const s = Math.min(1, $('stageWrap').clientWidth / w);
+    $('card').style.transform = `scale(${s})`;
+    const st = $('stage');
+    st.style.setProperty('--s', s);
+    st.style.width = w * s + 'px'; st.style.height = h * s + 'px';
+  }
+
+  /* ── QR a pantalla completa: módulo entero, símbolo ≤ 90 % del ancho, margen ≥ 3 módulos ── */
+  function openQr() {
+    const n = CFG.QR_MODULES;
+    const W = Math.min(window.innerWidth, 430);
+    let m = Math.floor(0.9 * W / n);
+    while (m > 1 && (W - n * m) / (2 * m) < 3) m--;
+    const svg = $('qrBig');
+    svg.setAttribute('width', n * m); svg.setAttribute('height', n * m);
+    $('qrFull').hidden = false;
+  }
+  const closeQr = () => { $('qrFull').hidden = true; };
+
+  /* ── Eventos ───────────────────────────────────────────────────── */
+  function syncVRange() { const r = $('inV'); r.max = state.n; if (state.v > state.n) state.v = state.n; r.value = state.v; }
+  $('inN').addEventListener('input', (e) => { state.n = +e.target.value; syncVRange(); render(); });
+  $('inV').addEventListener('input', (e) => { state.v = +e.target.value; render(); });
+  $('inBrand').addEventListener('input', (e) => { state.brand = e.target.value.toUpperCase(); render(); });
+  $('swatches').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    state.brand = b.dataset.c; $('inBrand').value = b.dataset.c.toLowerCase(); render();
+  });
+  $('inBadge').addEventListener('change', (e) => { state.badge = e.target.checked; render(); });
+  const bindText = (id, key, varName) => $(id).addEventListener('input', (e) => {
+    state[key] = e.target.value; root.style.setProperty(varName, cssString(e.target.value)); render();
+  });
+  bindText('inHeadline', 'headline', '--t-headline');
+  bindText('inFooter', 'footer', '--t-footer');
+  bindText('inClient', 'client', '--t-client');
+  $('qrBtn').addEventListener('click', openQr);
+  $('qrFull').addEventListener('click', closeQr);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQr(); });
+  window.addEventListener('resize', fit);
+
+  /* ── Inicio ────────────────────────────────────────────────────── */
+  $('inHeadline').value = state.headline;
+  $('inFooter').value = state.footer;
+  $('inClient').value = state.client;
+  $('inBrand').value = state.brand.toLowerCase();
+  $('qrPath').setAttribute('d', QR);
+  $('qrPathBig').setAttribute('d', QR);
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>

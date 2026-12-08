@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.github
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+tests
+coverage
+docs
+.tmp-test
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore
+npm-debug.log*
