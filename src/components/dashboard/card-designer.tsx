@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { ApplePassPreview } from "@/components/customer/apple-pass-preview";
 import { SampleQr } from "@/components/customer/sample-qr";
 import { CardView } from "@/components/customer/stamp-card";
@@ -8,6 +8,7 @@ import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
 import { createCardAction, updateCardAction, type CardState } from "@/modules/programs/card-actions";
 import { footerOf, headlineOf } from "@/modules/programs/copy";
 import { FOOTER_MAX, HEADLINE_MAX } from "@/modules/programs/validators";
+import { prepareLogoAction, type PrepareLogoState } from "@/modules/tenants/branding-actions";
 import { LOGO_SCALE_MAX, LOGO_SCALE_MIN, textColorFor } from "@/modules/tenants/brand";
 
 type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number; headline?: string; footer?: string };
@@ -20,6 +21,7 @@ export function CardDesigner({
   initialColor,
   initialLogoScale,
   logoSrc,
+  aiEnabled,
 }: {
   program: Program | null; // null = tarjeta nueva
   stampsLocked: boolean;
@@ -27,6 +29,7 @@ export function CardDesigner({
   initialColor: string;
   initialLogoScale: number;
   logoSrc: string | null;
+  aiEnabled: boolean;
 }) {
   const action = program ? updateCardAction.bind(null, program.id) : createCardAction;
   const [state, formAction, pending] = useActionState<CardState, FormData>(action, {});
@@ -39,7 +42,11 @@ export function CardDesigner({
   const [footer, setFooter] = useState(program?.footer ?? "");
   const [color, setColor] = useState(initialColor);
   const [logoScale, setLogoScale] = useState(initialLogoScale);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null); // logo elegido, tal cual (tarjeta web)
+  const [walletPreview, setWalletPreview] = useState<string | null>(null); // el mismo logo ya limpiado como lo recibe Apple Wallet
+  const [suggestion, setSuggestion] = useState<PrepareLogoState | null>(null); // propuesta de la IA, pendiente de que el dueno elija
+  const [busy, startBusy] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"apple" | "web">("apple");
 
   // Al cambiar de tarjeta o guardar, el logo nuevo ya viene del servidor
@@ -49,6 +56,34 @@ export function CardDesigner({
   const required = Math.min(50, Math.max(MIN_STAMPS, Math.floor(Number(stamps)) || 8));
   const sample = Math.max(1, Math.round(required * 0.4));
   const brand = { color, textColor: textColorFor(color), logoSrc: preview ?? logoSrc, logoScale };
+  // Apple Wallet limpia el logo antes de ponerlo en el pase: la vista previa tambien, para que se vea igual
+  const walletBrand = { ...brand, logoSrc: walletPreview ?? (preview ? preview : logoSrc ? `${logoSrc}&wallet=1` : null) };
+
+  /** Manda el logo elegido al servidor: "tidy" (gratis) para la vista previa de Apple, "ai" para la propuesta de la IA. */
+  function prepare(mode: "tidy" | "ai") {
+    const f = fileInput.current?.files?.[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.set("logo", f);
+    fd.set("mode", mode);
+    startBusy(async () => {
+      const r = await prepareLogoAction(fd);
+      if (mode === "ai") setSuggestion(r);
+      else if (r.png) setWalletPreview(r.png);
+    });
+  }
+
+  /** "Usar el adecuado": el archivo del formulario pasa a ser el que propuso la IA, y asi se guarda. */
+  async function useSuggestion() {
+    if (!suggestion?.png || !fileInput.current) return;
+    const blob = await (await fetch(suggestion.png)).blob();
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], "logo-adecuado.png", { type: "image/png" }));
+    fileInput.current.files = dt.files;
+    setPreview(suggestion.png);
+    setWalletPreview(suggestion.png);
+    setSuggestion(null);
+  }
 
   return (
     <div className="cards-grid">
@@ -106,18 +141,72 @@ export function CardDesigner({
         <section className="panel form-panel" aria-labelledby="h-marca">
           <h2 id="h-marca">Logo y color</h2>
           <p className="muted">Se usan en todas tus tarjetas y en los pases de Apple y Google Wallet.</p>
+          <div className="note logo-reqs">
+            <strong>Qué logo conviene</strong>
+            <ul>
+              <li>
+                <strong>Horizontal</strong>: el espacio en Wallet es una franja de 160 × 50 pt (3 de ancho por 1 de alto). Un logo cuadrado o apilado se ve chico.
+              </li>
+              <li>
+                <strong>Fondo transparente</strong> (PNG). Si tiene fondo blanco liso lo quitamos solos.
+              </li>
+              <li>
+                <strong>Sin frases pequeñas</strong> (eslogan, dirección): a ese tamaño no se leen.
+              </li>
+              <li>
+                <strong>Que contraste</strong> con el color de tu tarjeta. Mínimo 48 px por lado, hasta 512 KB.
+              </li>
+            </ul>
+          </div>
           <label className="field">
-            Logo (PNG, JPG o WebP, hasta 512 KB)
+            Tu logo (PNG, JPG o WebP)
             <input
+              ref={fileInput}
               name="logo"
               type="file"
               accept="image/png,image/jpeg,image/webp"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 setPreview(f ? URL.createObjectURL(f) : null);
+                setWalletPreview(null);
+                setSuggestion(null);
+                if (f) prepare("tidy");
               }}
             />
           </label>
+          {aiEnabled && (
+            <div className="logo-adapt">
+              <p className="muted">¿Tu logo es cuadrado, apilado o trae frases? Deja que lo adecuemos: lo acomoda en una fila horizontal con las mismas piezas de tu logo.</p>
+              <button type="button" className="btn-link" disabled={busy || !preview} onClick={() => prepare("ai")}>
+                {busy ? "Adecuando…" : "Adecuar mi logo"}
+              </button>
+              {!preview && <span className="muted counter">Primero elige tu logo arriba.</span>}
+              {suggestion?.error && <p role="alert">{suggestion.error}</p>}
+              {suggestion?.png && (
+                <div className="logo-compare" role="group" aria-label="Tu logo y la versión adecuada">
+                  <figure style={{ background: color }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={preview ?? ""} alt="Tu logo" />
+                    <figcaption style={{ color: brand.textColor }}>Tu logo</figcaption>
+                  </figure>
+                  <figure style={{ background: color }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={suggestion.png} alt="Versión adecuada" />
+                    <figcaption style={{ color: brand.textColor }}>Adecuado</figcaption>
+                  </figure>
+                  <p className="muted">{suggestion.note}</p>
+                  <div className="logo-compare-actions">
+                    <button type="button" className="primary" onClick={useSuggestion}>
+                      Usar el adecuado
+                    </button>
+                    <button type="button" className="btn-link" onClick={() => setSuggestion(null)}>
+                      Usar el mío
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           <label className="field">
             Tamaño del logo
             <span className="range-row">
@@ -171,7 +260,7 @@ export function CardDesigner({
         <div className="cust preview-frame">
           {view === "apple" ? (
             <ApplePassPreview
-              brand={brand}
+              brand={walletBrand}
               businessName={businessName}
               rewardName={reward || "Tu premio"}
               customerName="Ana"

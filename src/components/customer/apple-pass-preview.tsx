@@ -66,6 +66,7 @@ export function ApplePassPreview({
 
         <div className="ap-code">
           <SampleQr />
+          <span className="ap-code-alt">by UpWallet</span>
         </div>
       </article>
     </div>

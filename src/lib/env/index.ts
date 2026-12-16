@@ -22,6 +22,9 @@ const schema = z.object({
   // Limitador de frecuencia compartido entre replicas (Upstash Redis, API REST). Sin configurar usa memoria local.
   UPSTASH_REDIS_REST_URL: optionalUrl,
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  // "Adecuar mi logo": un modelo de OpenAI lee el logo y dice donde esta cada pieza. Sin llave el boton se oculta.
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_LOGO_MODEL: z.string().default("gpt-4o"),
   // Wallet: cada grupo es todo o nada (ver GROUPS abajo)
   GOOGLE_WALLET_ISSUER_ID: z.string().optional(),
   GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: z.string().optional(),

@@ -11,3 +11,5 @@ coverage
 tsconfig.tsbuildinfo
 .tmp-test
 *.pkpass
+.neon
+.vercel

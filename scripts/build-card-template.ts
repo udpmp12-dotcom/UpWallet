@@ -88,7 +88,7 @@ const applePass = `<div class="ap-wrap">
       <span class="ap-logo ap-logo-default"></span>
       <div class="ap-field right"><span class="ap-label">VISITAS</span><span class="ap-value">3/${N}</span></div>
     </header>
-    <img class="ap-strip" src="${strip}" width="1125" height="369" alt="">
+    <img class="ap-strip" src="${strip}" width="1125" height="432" alt="">
     <div class="ap-fields">
       <div class="ap-field"><span class="ap-label">CLIENTE</span><span class="ap-value">Ana</span></div>
       <div class="ap-field"><span class="ap-label">PREMIO</span><span class="ap-value">1 café gratis</span></div>
@@ -112,7 +112,7 @@ const html = `<!doctype html>
   2. TARJETA WEB (.lc-*): lienzo de 1024 x 1536 px. TODAS las medidas estan en "calc(var(--u) * N)", donde N son pixeles
      de ese lienzo (la tarjeta se escala sola a cualquier ancho). Cambia N, no pongas px sueltos.
   3. PASE DE APPLE (.ap-*): lienzo de 375 pt de ancho, mismo sistema (--u = 1 pt). El strip (las casillas) es una imagen de
-     1125 x 369 px que genera el servidor; aqui se ve como referencia, no se edita en este CSS (ver docs/CARD-TEMPLATE.md).
+     1125 x 432 px que genera el servidor; aqui se ve como referencia, no se edita en este CSS (ver docs/CARD-TEMPLATE.md).
   4. Lo que cambia por negocio y NO se disena aqui: color de marca (--brand / --bg), color del texto (--fg), logo, titular,
      pie, nombre del cliente y visitas. Son variables y textos de ejemplo.
   5. Cuando termines, mandame el archivo: yo paso los cambios a src/components/customer/stamp-card.tsx,

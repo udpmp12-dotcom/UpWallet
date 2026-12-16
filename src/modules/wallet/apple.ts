@@ -51,6 +51,7 @@ export async function buildPkpass(cfg: AppleConfig, d: PassData, opts: { authTok
     format: "PKBarcodeFormatQR",
     message: d.walletCode,
     messageEncoding: "iso-8859-1",
+    altText: "by UpWallet", // Wallet lo escribe debajo del QR
   });
 
   return pass.getAsBuffer();

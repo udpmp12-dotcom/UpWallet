@@ -2,6 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { LOGO_SCALE_MAX, parseHex } from "@/modules/tenants/brand";
 import { defaultLogoPng, defaultLogoTile } from "@/modules/tenants/default-logo";
+import { tidyLogo } from "./logo-clean";
 import { stripImages } from "./strip";
 
 const ICONS: [string, number][] = [["icon.png", 29], ["icon@2x.png", 58], ["icon@3x.png", 87]];
@@ -22,10 +23,12 @@ export async function appleImages(
 ): Promise<Record<string, Buffer>> {
   const [r, g, b] = parseHex(brandColor);
   const files: Record<string, Buffer> = {};
+  // Logo propio: sin fondo blanco y sin margenes, para que llene la caja de 160 x 50 pt
+  const tidy = logoPng ? await tidyLogo(logoPng) : null;
 
   for (const [name, size] of ICONS) {
-    files[name] = logoPng
-      ? await sharp(logoPng)
+    files[name] = tidy
+      ? await sharp(tidy)
           .resize(size, size, { fit: "contain", background: { r, g, b, alpha: 1 } })
           .flatten({ background: { r, g, b } })
           .png()
@@ -33,7 +36,7 @@ export async function appleImages(
       : await defaultLogoTile(brandColor, size);
   }
   // Sin logo propio va el logo por defecto (ya del color del texto del pase)
-  const logo = logoPng ?? (await defaultLogoPng(brandColor));
+  const logo = tidy ?? (await defaultLogoPng(brandColor));
   for (const [name, w, h] of LOGOS) {
     files[name] = await sharp(logo).resize(Math.round((w * logoScale) / LOGO_SCALE_MAX), Math.round((h * logoScale) / LOGO_SCALE_MAX), { fit: "inside", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
   }

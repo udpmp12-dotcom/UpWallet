@@ -74,6 +74,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
         initialColor={brand.color}
         initialLogoScale={brand.logoScale}
         logoSrc={logoSrc}
+        aiEnabled={Boolean(env.OPENAI_API_KEY)}
       />
 
       <section className="panel" aria-labelledby="h-enlace" style={{ marginTop: 16 }}>
