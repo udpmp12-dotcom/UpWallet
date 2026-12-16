@@ -28,7 +28,14 @@ export function ApplePassPreview({
   const hasStrip = required >= MIN_STAMPS && required <= MAX_STAMPS;
   const strip = hasStrip ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stripSvg(required, balance, brand.textColor))}` : null;
 
-  const style = { "--bg": brand.color, "--fg": brand.textColor, "--logo-scale": (brand.logoScale ?? 100) / 100 } as CSSProperties;
+  // Wallet suaviza los pases claros con un degradado hacia gris abajo (en los oscuros no se nota)
+  const light = brand.textColor.toLowerCase() !== "#ffffff";
+  const style = {
+    "--bg": brand.color,
+    "--fg": brand.textColor,
+    "--logo-scale": (brand.logoScale ?? 100) / 100,
+    "--ap-sheen": light ? "linear-gradient(180deg, rgba(0,0,0,0) 22%, rgba(0,0,0,0.075) 100%)" : "none",
+  } as CSSProperties;
   return (
     <div className="ap-wrap">
       <article className="ap-pass" style={style} aria-label={`Pase de Apple Wallet de ${businessName}`}>
