@@ -1,5 +1,7 @@
 # UpWallet: medidas y reglas de la tarjeta (para quien diseñe o programe la plantilla)
 
+> **Cambio (2026-12):** la tarjeta web ya NO lleva titular ni pie, y el negocio ya no los escribe. Las medidas de abajo que los mencionan ("Titular", "Pie", filas 2 y 7, `headline`, `footer`) son históricas: ese espacio sobrante se reparte con `justify-content: space-between` entre las franjas restantes.
+
 Léelo completo antes de proponer un diseño. Las cifras salen del código real (`src/lib/strip-svg.ts`, `src/lib/card-layout.ts`,
 `src/modules/wallet/images.ts`, `src/modules/wallet/apple.ts`) y de `docs/CARD-TEMPLATE.md`.
 

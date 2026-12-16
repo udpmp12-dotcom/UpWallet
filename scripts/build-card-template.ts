@@ -60,7 +60,6 @@ function webCard(visits: number): string {
     <header class="lc-top">
       <div class="lc-logo"><span class="lc-default-logo"></span></div>
     </header>
-    <h2 class="lc-headline" data-fit="height" data-max="92" data-min="56">Tu próxima recompensa</h2>
     <div class="lc-label-row"><span class="lc-label">Visitas</span><span class="lc-count">${Math.min(visits, N)} / ${N}</span></div>
     <div class="lc-grid">
           ${grid}
@@ -76,7 +75,6 @@ function webCard(visits: number): string {
       </div>
       <div class="lc-qr">${qrSvg}</div>
     </div>
-    <div class="lc-footer">${N} visitas · 1 café gratis</div>
   </article>
 </div>`;
 }

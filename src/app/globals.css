@@ -461,6 +461,7 @@ button.secondary:hover:not(:disabled) {
   background: var(--brand);
   color: var(--fg);
   font-family: var(--font-card), "Helvetica Neue", Arial, sans-serif;
+  justify-content: space-between; /* sin titular ni pie, el aire sobrante se reparte entre las franjas */
   overflow: hidden;
 }
 .lc-sr {
@@ -500,15 +501,6 @@ button.secondary:hover:not(:disabled) {
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-.lc-card .lc-headline {
-  flex: none;
-  height: calc(var(--u) * 188); /* 2 lineas reservadas siempre */
-  margin: calc(var(--u) * 30) 0 0;
-  overflow: hidden;
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
 }
 .lc-label-row {
   display: flex;
@@ -682,19 +674,6 @@ button.secondary:hover:not(:disabled) {
   color: var(--qr-ink);
   font-size: calc(var(--u) * 40);
   font-weight: 700;
-}
-.lc-footer {
-  flex: none;
-  height: calc(var(--u) * 44);
-  margin-top: calc(var(--u) * 24);
-  overflow: hidden;
-  font-size: calc(var(--u) * 36);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  line-height: calc(var(--u) * 44);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* QR a pantalla completa */
 .lc-full {

@@ -130,9 +130,9 @@ describe("web service de Apple", () => {
     const base = await tag();
     expect((await get(base)).status).toBe(204);
 
-    // titular y pie (cambio de reglas/textos de la tarjeta)
+    // cambio de reglas de la tarjeta (el premio)
     await new Promise((r) => setTimeout(r, 15));
-    await updateProgram(s.tenantId, s.programId, { name: "Tarjeta", rewardName: "Premio", cooldownMinutes: 0, headline: "Nuevo titular" }, { requiredLocked: true });
+    await updateProgram(s.tenantId, s.programId, { name: "Tarjeta", rewardName: "Premio nuevo", cooldownMinutes: 0 }, { requiredLocked: true });
     const afterText = await get(base);
     expect(afterText.status).toBe(200);
     const t1 = ((await afterText.json()) as { lastUpdated: string }).lastUpdated;

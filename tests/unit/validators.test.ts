@@ -87,16 +87,6 @@ describe("programas", () => {
     expect(updateProgramInput.parse({ name: "Pr", rewardName: "Re", cooldownMinutes: "3" }).stampsRequired).toBeUndefined();
     expect(updateProgramInput.parse({ name: "Pr", rewardName: "Re", cooldownMinutes: "3", stampsRequired: "10" }).stampsRequired).toBe(10);
   });
-  it("titular y pie: opcionales, maximo 40 caracteres, vacio = sin texto propio", () => {
-    const p = createProgramInput.parse({ ...base, headline: "  Su próximo café, gratis.  ", footer: "" });
-    expect(p.headline).toBe("Su próximo café, gratis.");
-    expect(p.footer).toBeUndefined();
-    expect(createProgramInput.parse(base).headline).toBeUndefined();
-    expect(createProgramInput.safeParse({ ...base, headline: "x".repeat(41) }).success).toBe(false);
-    expect(createProgramInput.safeParse({ ...base, footer: "x".repeat(41) }).success).toBe(false);
-    expect(createProgramInput.safeParse({ ...base, headline: "x".repeat(40), footer: "x".repeat(40) }).success).toBe(true);
-    expect(updateProgramInput.parse({ name: "Pr", rewardName: "Re", cooldownMinutes: "3", footer: "{n} visitas" }).footer).toBe("{n} visitas");
-  });
   it("las reglas guardadas de programas anteriores (hasta 50 visitas) se siguen leyendo", () => {
     expect(stampsRules.parse({ stampsRequired: 30, rewardName: "Premio" }).stampsRequired).toBe(30);
   });

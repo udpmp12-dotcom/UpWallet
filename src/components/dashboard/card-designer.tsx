@@ -6,8 +6,6 @@ import { CardView } from "@/components/customer/stamp-card";
 import { Icon } from "@/components/ui/icon";
 import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
 import { createCardAction, updateCardAction, type CardState } from "@/modules/programs/card-actions";
-import { footerOf, headlineOf } from "@/modules/programs/copy";
-import { FOOTER_MAX, HEADLINE_MAX } from "@/modules/programs/validators";
 import { prepareLogoAction, type PrepareLogoState } from "@/modules/tenants/branding-actions";
 import { LOGO_SCALE_MAX, LOGO_SCALE_MIN, textColorFor } from "@/modules/tenants/brand";
 
@@ -22,7 +20,7 @@ const SWATCHES: { hex: string; name: string }[] = [
   { hex: "#d6336c", name: "Rosa" },
 ];
 
-type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number; headline?: string; footer?: string };
+type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number };
 
 /** Editor de la tarjeta con vista previa en vivo: lo que se escribe, el color y el logo se ven al instante en la tarjeta. */
 export function CardDesigner({
@@ -51,8 +49,6 @@ export function CardDesigner({
   const [reward, setReward] = useState(program?.rewardName ?? "");
   const [stamps, setStamps] = useState(String(program?.stampsRequired ?? 8));
   const [cooldown, setCooldown] = useState(String(program?.cooldownMinutes ?? 5));
-  const [headline, setHeadline] = useState(program?.headline ?? "");
-  const [footer, setFooter] = useState(program?.footer ?? "");
   const [color, setColor] = useState(initialColor);
   const [logoScale, setLogoScale] = useState(initialLogoScale);
   const [preview, setPreview] = useState<string | null>(null); // logo elegido, tal cual (tarjeta web)
@@ -129,8 +125,6 @@ export function CardDesigner({
             <CardView
               brand={brand}
               businessName={businessName}
-              headline={headlineOf({ headline })}
-              footer={footerOf({ footer, stampsRequired: required, rewardName: reward || "Tu premio" })}
               customerName="Ana"
               balance={sample}
               required={required}
@@ -291,24 +285,6 @@ export function CardDesigner({
             <input id="f-cooldown" name="cooldownMinutes" type="number" min={0} max={1440} value={cooldown} onChange={(e) => setCooldown(e.target.value)} required />
             <span className="hint-line">Evita que un cliente se selle dos veces seguidas. 0 = sin límite.</span>
           </div>
-        </section>
-
-        <section className="cfg-sec" aria-labelledby="h-textos">
-          <h2 id="h-textos">Textos de la tarjeta web</h2>
-          <label className="f">
-            <span className="f-label">Titular</span>
-            <input name="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Ej. Su próximo café, gratis." maxLength={HEADLINE_MAX} />
-            <span className="hint-line">
-              {headline.length}/{HEADLINE_MAX} · hasta 2 líneas
-            </span>
-          </label>
-          <label className="f">
-            <span className="f-label">Pie</span>
-            <input name="footer" value={footer} onChange={(e) => setFooter(e.target.value)} placeholder="Ej. {n} visitas · 1 café gratis" maxLength={FOOTER_MAX} />
-            <span className="hint-line">
-              {footer.length}/{FOOTER_MAX} · 1 línea. <code>{"{n}"}</code> se cambia por el número de visitas. Vacíos = textos por defecto. Solo salen en la tarjeta web.
-            </span>
-          </label>
         </section>
 
         <section className="cfg-sec" aria-labelledby="h-share">

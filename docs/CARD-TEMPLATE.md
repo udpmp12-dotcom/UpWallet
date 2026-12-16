@@ -1,5 +1,7 @@
 # Plantilla de tarjeta UpWallet (alcance v1: Apple Wallet)
 
+> **Cambio (2026-12):** la tarjeta web ya NO lleva titular ni pie, y el negocio ya no los escribe. Las medidas de abajo que los mencionan ("Titular", "Pie", filas 2 y 7, `headline`, `footer`) son históricas: ese espacio sobrante se reparte con `justify-content: space-between` entre las franjas restantes.
+
 Estado: **implementada en la app** (tarjeta web, strip y pase de Apple). Documento **v4**: describe lo que hay construido, que sale de los SVG y del HTML del diseño (`docs/card-template/`). **Falta probar el pase en un iPhone real** (ver 7d).
 
 Convención de palabras: en este documento "sello" es un término interno. **Todo lo que ve el cliente dice "visitas"** (etiqueta de la web, campo del pase de Apple, aviso de pantalla de bloqueo, etiqueta de Google en v2).

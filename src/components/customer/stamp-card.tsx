@@ -16,9 +16,6 @@ const rgba = (hex: string, a: number) => {
   return `rgba(${r},${g},${b},${a})`;
 };
 
-/** Tamano inicial del titular segun su largo (el real lo ajusta FitText al medirlo): evita un salto visible al cargar. */
-const headlineStart = (text: string) => (text.length <= 26 ? 92 : text.length <= 34 ? 82 : 72);
-
 function Icon({ path, size, box = 100 }: { path: string; size: number; box?: number }) {
   return (
     <svg className="lc-ico" viewBox={`0 0 ${box} ${box}`} style={{ width: `calc(var(--u) * ${size})`, height: `calc(var(--u) * ${size})` }} aria-hidden="true">
@@ -28,15 +25,13 @@ function Icon({ path, size, box = 100 }: { path: string; size: number; box?: num
 }
 
 /**
- * La tarjeta de lealtad, unica para todos los negocios: cambian el color, el logo, el titular y el pie. La usan la pagina
+ * La tarjeta de lealtad, unica para todos los negocios: cambian el color y el logo. La usan la pagina
  * del cliente, la vista previa del dueno y la miniatura del Inicio, asi que lo que el dueno ve es lo que recibe su cliente.
  * Solo presentacion: el QR llega por `qr`. Tamanos en cqw: se ve igual a cualquier ancho.
  */
 export function StampCard({
   brand,
   businessName,
-  headline,
-  footer,
   customerName,
   balance,
   required,
@@ -45,8 +40,6 @@ export function StampCard({
 }: {
   brand: CardBrand;
   businessName: string;
-  headline: string;
-  footer: string;
   customerName: string;
   balance: number;
   required: number;
@@ -82,8 +75,6 @@ export function StampCard({
             )}
           </div>
         </header>
-
-        <FitText as="h2" className="lc-headline" text={headline} max={92} min={56} axis="height" initial={headlineStart(headline)} />
 
         <div className="lc-label-row">
           <span className="lc-label">{CARD_TEXT.visits}</span>
@@ -131,7 +122,6 @@ export function StampCard({
           <div className="lc-qr">{qr}</div>
         </div>
 
-        <div className="lc-footer">{footer}</div>
       </article>
     </div>
   );

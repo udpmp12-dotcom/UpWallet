@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LiveQr } from "@/components/customer/live-qr";
 import { getCardByToken, issueCardQr } from "@/modules/customers/service";
-import { footerOf, headlineOf } from "@/modules/programs/copy";
 import { getProgram } from "@/modules/programs/service";
 import { CardView } from "@/components/customer/stamp-card";
 import { getBrand, getTenant, getTenantIdBySlug } from "@/modules/tenants/service";
@@ -38,8 +37,6 @@ export default async function CardPage({ params }: { params: Promise<{ tenantSlu
         <CardView
           brand={{ color: brand.color, textColor: brand.textColor, logoSrc, logoScale: brand.logoScale }}
           businessName={tenant.name}
-          headline={headlineOf(program.rules)}
-          footer={footerOf(program.rules)}
           customerName={card.customerName}
           balance={balance}
           required={required}
