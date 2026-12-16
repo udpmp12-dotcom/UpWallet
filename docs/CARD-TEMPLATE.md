@@ -29,7 +29,7 @@ El cliente **vive en Wallet**: la tarjeta guardada en su teléfono se abre desde
 
 | Tema | Decisión |
 |------|----------|
-| Tipografía | **Bricolage Grotesque** para todo (con eje `opsz`), en lugar de Fraunces + Inter |
+| Tipografía | **Plus Jakarta Sans** para todo (más moderna y más gruesa que la Bricolage Grotesque original), en lugar de Fraunces + Inter |
 | Casillas | **Circulares**: web de 132 a 168 px segun N, strip de 137 px |
 | Zona inferior | Nombre y pastilla a la izquierda, **QR a la derecha** (400 x 400) |
 | Tamaños | Titular hasta 92 px, nombre hasta 112 px, logo 190 px, cifras 48 px |
@@ -55,7 +55,7 @@ La tarjeta web y el strip leen los **mismos valores**: el color de marca y los t
 | `headline` | texto | Negocio. **Máx. 40 caracteres, 2 líneas** | `programs.rules.headline` |
 | `footer` | texto | Negocio. **Máx. 40 caracteres, 1 línea**. `{n}` = visitas necesarias | `programs.rules.footer` |
 | textos fijos | texto | Plantilla: `Visitas`, `Cliente`, `Sube el brillo`, pastilla | `CARD_TEXT` en `src/lib/card-layout.ts` |
-| tipografía | fuente | Plantilla: Bricolage Grotesque 800 (titular, nombre, cifras), 700 (pastilla), 600 (etiquetas), 500 (pie) | `src/components/customer/card-font.ts` |
+| tipografía | fuente | Plus Jakarta Sans 800 (titular, nombre, cifras y pastilla), 700 (etiquetas y pie) | `src/components/customer/card-font.ts` |
 
 Sin titular propio se usa "Tu próxima recompensa"; sin pie propio, "{n} visitas · premio" (`src/modules/programs/copy.ts`).
 
@@ -206,7 +206,7 @@ Dos filas de 168 + separacion de 20 = 356 = alto del area. Las filas se centran.
 
 Para accesibilidad el nombre del negocio va como texto oculto (un `h1` en la página del cliente), porque la tarjeta no lo escribe.
 
-### 3.4 Comprobación de anchos con Bricolage Grotesque
+### 3.4 Comprobación de anchos (medido con Bricolage Grotesque; Plus Jakarta Sans es algo más ancha, la pastilla `Premio listo para canjear` cabe en la tarjeta de 360 px con ~3 px de holgura)
 
 Medidas en el navegador, con la fuente real y los textos de la plantilla:
 

@@ -108,7 +108,7 @@ Los iconos actuales están en `docs/card-template/` (`sello-lleno.svg`, `premio.
 
 - **Lienzo 1024 × 1536 px** (2:3), esquinas de 50 px. Se escala al ancho disponible con `cqw` (en el CSS, `--u = 100cqw / 1024`). En la página del cliente mide hasta 440 px de ancho.
 - **Texto mínimo: 36 px en el lienzo.**
-- Tipografía: **Bricolage Grotesque** (800 titular, nombre y cifras; 700 pastilla; 600 etiquetas; 500 pie).
+- Tipografía: **Plus Jakarta Sans** (800 titular, nombre, cifras y pastilla; 700 etiquetas y pie).
 
 | # | Elemento | x | y | Ancho × alto |
 |---|---|---|---|---|

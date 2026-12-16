@@ -63,6 +63,11 @@
   font-weight: 600;
   letter-spacing: -0.025em;
 }
+/* Las vistas previas de tarjeta llevan su propio color de texto (el de la marca del negocio) */
+.dash .lc-card :is(h1, h2, h3),
+.dash .ap-pass :is(h1, h2, h3) {
+  color: inherit;
+}
 .dash .muted,
 .auth .muted {
   color: var(--slate);

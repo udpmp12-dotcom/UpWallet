@@ -520,7 +520,7 @@ button.secondary:hover:not(:disabled) {
 }
 .lc-label {
   font-size: calc(var(--u) * 36);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -605,7 +605,7 @@ button.secondary:hover:not(:disabled) {
 }
 .lc-client-label {
   font-size: calc(var(--u) * 36);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   opacity: 0.8;
@@ -630,7 +630,7 @@ button.secondary:hover:not(:disabled) {
   border: calc(var(--u) * 3) solid var(--stroke);
   border-radius: 999px;
   font-size: calc(var(--u) * 36);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.015em;
   white-space: nowrap;
   overflow: hidden;
@@ -689,7 +689,7 @@ button.secondary:hover:not(:disabled) {
   margin-top: calc(var(--u) * 24);
   overflow: hidden;
   font-size: calc(var(--u) * 36);
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.12em;
   line-height: calc(var(--u) * 44);
   text-align: center;
