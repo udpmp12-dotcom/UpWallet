@@ -24,7 +24,11 @@ export async function sendEmail(mail: Email): Promise<boolean> {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) logger.error("correo: Resend rechazo el envio", { status: res.status });
+    if (!res.ok) {
+      // Resend explica el motivo ({ name, message }); se recorta por si repitiera algun dato
+      const detail = (await res.json().catch(() => null)) as { name?: string; message?: string } | null;
+      logger.error("correo: Resend rechazo el envio", { status: res.status, name: detail?.name, reason: detail?.message?.slice(0, 200) });
+    }
     return res.ok;
   } catch (e) {
     logger.error("correo: fallo el envio", { error: e instanceof Error ? e.message : String(e) });

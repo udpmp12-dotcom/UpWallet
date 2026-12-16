@@ -75,16 +75,12 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
         initialLogoScale={brand.logoScale}
         logoSrc={logoSrc}
         aiEnabled={Boolean(env.OPENAI_API_KEY)}
+        publicUrl={publicUrl}
       />
 
-      <section className="panel" aria-labelledby="h-enlace" style={{ marginTop: 16 }}>
-        <h2 id="h-enlace" className="panel-title">
-          Enlace para tus clientes
-        </h2>
-        <p>
-          Compártelo o ponlo en tu mostrador para que se registren: <code>{publicUrl}</code>
-        </p>
-        {(logoSrc || selected?.status === "active") && (
+      {(logoSrc || selected?.status === "active") && (
+        <details className="more-options">
+          <summary>Más opciones</summary>
           <div className="actions-row">
             {logoSrc && (
               <form action={removeLogoAction}>
@@ -101,11 +97,9 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
               </form>
             )}
           </div>
-        )}
-        <p className="muted hint" style={{ margin: 0 }}>
-          Los pases de Wallet que tus clientes ya guardaron toman los cambios en su siguiente sello o canje. Archivar una tarjeta no borra los sellos de nadie.
-        </p>
-      </section>
+          <p className="muted hint">Archivar una tarjeta no borra los sellos de nadie.</p>
+        </details>
+      )}
     </main>
   );
 }
