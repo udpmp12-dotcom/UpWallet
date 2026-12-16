@@ -77,7 +77,7 @@ Notas:
 | `logo` | hasta 160 x 50 | 160x50 | 320x100 | 480x150 | Sí (se conserva) |
 
 El dueño puede achicar el logo (40 a 100 % de esa caja, `tenants.logo_scale`): el pase lleva la imagen ya reducida, p. ej. al 50 % un logo ancho sale de 80x25 / 160x50 / 240x75. 100 % es el máximo; Apple no admite más grande.
-| `strip` | **375 x 144** | 375x144 | 750x288 | **1125x432** | **Si, obligatoria**: PNG RGBA solo con casillas e iconos |
+| `strip` | **375 x 194** | 375x194 | 750x388 | **1125x582** | **Si, obligatoria**: PNG RGBA solo con casillas e iconos |
 
 Los puntos salen de la documentación oficial de Apple (7c). Los píxeles @2x y @3x son multiplicar por 2 y por 3.
 
@@ -97,8 +97,10 @@ El strip va **detras de los campos primarios**, así que el pase **no usa primar
 | `backgroundColor` | **`brand`**: el strip transparente hereda este color |
 | Aviso de pantalla de bloqueo | `Tus visitas ahora son %@` |
 
-### 2.3 Strip con cuadrícula (1125 x 432 @3x)
+### 2.3 Strip con cuadrícula (1125 x 582 @3x)
 
+> **v4.3 (experimento):** el strip pasa de 432 a 582 px de alto (194 pt) para llenar el hueco entre los campos y el QR; el máximo de casilla con 2 filas sube de 171 a 210 px. Apple documenta 375 × 144 pt para este tipo de pase, así que **hay que comprobar en un iPhone real** que no recorte ni reescale el strip; si lo hace, volver a 432 (`STRIP_H` y `MAX_TWO_ROWS` en `src/lib/strip-svg.ts`).
+>
 > **v4.2:** el strip pasa de 369 a 432 px de alto y las casillas se agrandan según el reparto (141 a 220 px, `stampSize()` en `src/lib/strip-svg.ts`), con separación de 18 y márgenes de 36; la zona segura lateral sigue en 84. Las tablas siguientes describen la versión anterior (137 px, separación 15) y quedan como referencia del reparto por filas. **Pendiente de probar en un iPhone real.**
 
 Se dibuja a 1125 x 369 y se reduce para @2x y @1x. **PNG con fondo transparente**: lo que no es casilla muestra el color del pase. Código: `src/modules/wallet/strip.ts`.

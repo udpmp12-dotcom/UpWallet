@@ -88,7 +88,7 @@ const applePass = `<div class="ap-wrap">
       <span class="ap-logo ap-logo-default"></span>
       <div class="ap-field right"><span class="ap-label">VISITAS</span><span class="ap-value">3/${N}</span></div>
     </header>
-    <img class="ap-strip" src="${strip}" width="1125" height="432" alt="">
+    <img class="ap-strip" src="${strip}" width="1125" height="582" alt="">
     <div class="ap-fields">
       <div class="ap-field"><span class="ap-label">CLIENTE</span><span class="ap-value">Ana</span></div>
       <div class="ap-field"><span class="ap-label">PREMIO</span><span class="ap-value">1 café gratis</span></div>

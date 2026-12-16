@@ -45,7 +45,7 @@ Palabra clave: internamente "sello"; **al cliente siempre se le dice "visitas"**
 |---|---|---|---|---|---|
 | `icon` | 29 × 29 | 29 | 58 | 87 | **NO**: va opaco sobre el color de marca |
 | `logo` | hasta **160 × 50** | 160×50 | 320×100 | 480×150 | Sí |
-| `strip` | **375 × 144** | 375×144 | 750×288 | **1125×432** | **Sí** (PNG RGBA) |
+| `strip` | **375 × 194** | 375×194 | 750×388 | **1125×582** | **Sí** (PNG RGBA) |
 
 El logo se muestra del tamaño de su imagen y nunca más grande que 160×50 pt. Con el control de tamaño del dueño, al 50 % sale de 80×25 / 160×50 / 240×75.
 
@@ -64,7 +64,7 @@ El logo se muestra del tamaño de su imagen y nunca más grande que 160×50 pt. 
 
 Al cliente solo se le puede **ocultar** o **mostrar** un campo; no se puede cambiar su estilo.
 
-### 3.4 Strip: medidas exactas (1125 × 432 px @3x)
+### 3.4 Strip: medidas exactas (1125 × 582 px @3x)
 
 Las casillas se agrandan para llenar el strip (así el pase se ve más compacto, con menos "aire"). El diámetro lo calcula `stampSize()` en `src/lib/strip-svg.ts`: lo más grande que cabe en ancho y en alto.
 
@@ -73,7 +73,7 @@ Las casillas se agrandan para llenar el strip (así el pase se ve más compacto,
 | Separación horizontal y vertical | **18** |
 | Zona segura lateral | **84** a cada lado (Apple puede recortar ≈82 px por lado si reescala el strip); el aro del premio (≈10 px) cuenta dentro |
 | Margen vertical (2 filas) | 36 |
-| Diámetro con 2 filas | `min(171, ancho)`: **171** para N de 7 a 8; **141** para N = 11 o 12 (filas de 6) |
+| Diámetro con 2 filas | `min(210, ancho)`: **210** para N de 5 a 8; **141** para N = 11 o 12 (filas de 6) |
 | Diámetro con 1 fila (N ≤ 6) | `min(220, ancho)`: **220** para N = 2; **141** para N = 6 |
 | Contorno de casilla vacía | 5 a escala 1 (se escala con la casilla) |
 | Bloque de casillas | Centrado en vertical y cada fila centrada en horizontal |
