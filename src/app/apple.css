@@ -364,18 +364,20 @@
 }
 
 /* ======================================================================
-   Editor de tarjetas: el producto al centro, las opciones alrededor
+   Editor de tarjetas: panel de ajustes a la izquierda, la tarjeta a la derecha
    ====================================================================== */
 .dash main:has(.cfg) {
   max-width: 1280px;
 }
 .cfg {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+  grid-template-areas: "form stage";
+  gap: 24px;
   align-items: start;
 }
 .cfg-stage {
+  grid-area: stage;
   position: sticky;
   top: 76px;
   display: grid;
@@ -408,102 +410,236 @@
   text-align: center;
 }
 
+/* ---------- Panel de ajustes ---------- */
 .cfg-form {
-  display: grid;
-  gap: 0;
+  grid-area: form;
+  display: block;
   margin: 0;
+  padding: 0 20px;
+  border: 1px solid var(--ctl);
+  border-radius: 16px;
+  background: #fff;
 }
 .cfg-sec {
-  padding: 8px 0 44px;
+  display: grid;
+  gap: 14px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ctl);
+}
+.cfg-sec:last-of-type {
+  border-bottom: 0;
 }
 .cfg-sec h2 {
-  margin: 0 0 6px;
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
-.cfg-sec .sub {
-  margin: 0 0 20px;
-  color: var(--slate);
-  font-size: 1.0625rem;
-  line-height: 1.4;
+.cfg-form .f,
+.cfg-form .row {
+  display: grid;
+  gap: 6px;
+  margin: 0;
 }
-
-.logo-pick {
-  display: flex;
-  flex-wrap: wrap;
+.cfg-form .row {
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
+}
+.f-label {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.cfg-form .hint-line {
+  margin: 0;
+  color: var(--steel);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.cfg-form .hint-line code {
+  font-size: inherit;
+}
+
+/* Campos compactos: 36 px, esquina de 8 */
+.dash .cfg-form input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]),
+.dash .cfg-form select {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+}
+.dash .cfg-form input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):hover {
+  border-color: var(--hair);
+}
+.dash .cfg-form input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]):focus-visible {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(0 113 227 / 0.18);
+}
+
+/* Logo */
+.logo-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .logo-thumb {
   display: grid;
   flex: none;
   place-items: center;
-  width: 148px;
-  height: 72px;
-  padding: 10px;
-  border-radius: 18px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 88px;
+  height: 44px;
+  padding: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
 }
+/* El logo se ajusta al cuadro, nunca se sale de el: la imagen ocupa el cuadro y "contain" la encoge */
 .logo-thumb img {
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
   object-fit: contain;
 }
 .logo-thumb small {
+  font-size: 0.6875rem;
+}
+.cfg-form .pill-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
   font-size: 0.8125rem;
+  font-weight: 500;
+}
+.dash .cfg-form .pill-btn:hover:not(:disabled) {
+  border-color: var(--hair);
+}
+.cfg-form .pill-btn.small {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+.cfg-form .pill-btn.ghost {
+  justify-self: start;
+  border-color: transparent;
 }
 .logo-compare {
-  margin-top: 16px;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
 }
 .logo-compare figure {
-  border-radius: 18px;
+  min-width: 0;
+  border-radius: 8px;
+  overflow: hidden;
 }
-.logo-compare .sub {
-  margin: 0;
-  font-size: 0.9375rem;
+.logo-compare img {
+  width: 100%;
+  height: 56px;
 }
-
-.disclose {
-  margin-top: 18px;
-  border-top: 1px solid var(--ctl);
-}
-.disclose > summary {
-  padding: 14px 0;
-  color: var(--link);
-  font-size: 0.9375rem;
-  cursor: pointer;
-  list-style: none;
-}
-.disclose > summary::-webkit-details-marker {
-  display: none;
-}
-.disclose > summary::after {
-  content: " ›";
-}
-.disclose[open] > summary::after {
-  content: " ⌄";
-}
-.disclose ul {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 16px;
-  padding-left: 1.1em;
-  color: var(--slate);
-  font-size: 0.9375rem;
-}
-
-.swatches {
+.logo-compare-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
+.dash .cfg-form button.primary {
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Fila con control a la derecha: tamano del logo */
+.cfg-form .range-row {
+  width: 150px;
+  margin: 0;
+  gap: 8px;
+}
+.cfg-form .range-row output {
+  min-width: 3.5ch;
+  color: var(--slate);
+  font-size: 0.75rem;
+}
+
+/* Colores */
+.color-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.color-pill:hover:not(.static) {
+  border-color: var(--hair);
+}
+.color-pill:has(:focus-visible) {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(0 113 227 / 0.18);
+}
+.color-pill code,
+.color-pill i {
+  font-size: 0.8125rem;
+}
+.dash .color-pill code,
+.dash .link-row code {
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+}
+.color-pill code {
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.color-pill.static {
+  padding-left: 8px;
+  cursor: default;
+}
+.color-pill i {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.dash .color-pill input[type="color"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+}
+.color-pill input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.color-pill input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .dash .swatch {
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  height: 26px;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -512,74 +648,51 @@
 }
 .dash .swatch:hover:not(:disabled) {
   background-color: unset;
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 .dash .swatch[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 3px #fff, 0 0 0 5px var(--blue);
-}
-.swatch-custom {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: 4px;
-  font-weight: 400;
-}
-.swatch-custom code {
-  color: var(--slate);
-  font-size: 0.8125rem;
-}
-.dash .swatch-custom input[type="color"] {
-  width: 40px;
-  height: 40px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 2px #fff, 0 0 0 4px var(--blue);
 }
 
-#l-visitas {
-  display: block;
-}
+/* Visitas: contador compacto */
 .stepper {
   display: inline-flex;
   align-items: center;
-  margin-top: 8px;
-  padding: 4px;
-  border-radius: 9999px;
-  background: var(--mist);
+  justify-self: start;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
 }
 .dash .stepper button {
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 34px;
   min-height: 0;
   padding: 0;
   border: 0;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--ctl);
+  border-radius: 0;
+  background: var(--mist);
   color: var(--ink);
-  font-size: 1.4rem;
+  font-size: 1.1rem;
   line-height: 1;
 }
 .dash .stepper button:hover:not(:disabled) {
-  background: #fff;
-  color: var(--blue);
+  background: var(--ctl);
+  color: var(--ink);
 }
 .dash .stepper button:disabled {
-  background: transparent;
-  box-shadow: none;
+  background: var(--mist);
   color: var(--hair);
 }
-.dash .stepper input {
-  width: 72px;
-  min-height: 44px;
+.dash .cfg-form .stepper input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]) {
+  width: 56px;
+  min-height: 34px;
   margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  border-radius: 0;
   box-shadow: none;
-  font-size: 1.5rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: center;
   appearance: textfield;
@@ -590,84 +703,81 @@
   margin: 0;
   -webkit-appearance: none;
 }
+.cfg-form input#f-cooldown {
+  width: 96px;
+}
+.cfg-form .note-box {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
 
+/* Compartir */
 .link-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 18px;
-  border-radius: 9999px;
-  background: var(--mist);
+  gap: 8px;
+  padding: 3px 3px 3px 12px;
+  border: 1px solid var(--ctl);
+  border-radius: 8px;
+  background: var(--frost);
 }
 .link-row code {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Capsula de guardar: flota abajo, siempre a la mano */
-.save-capsule {
+/* Guardar: barra fija al pie del panel */
+.save-bar {
   position: sticky;
-  bottom: 20px;
+  bottom: 0;
   z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 10px 10px 22px;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.88);
-  box-shadow: 0 0 0 1px var(--ctl);
+  display: grid;
+  gap: 10px;
+  margin: 0 -20px;
+  padding: 14px 20px 16px;
+  border-radius: 0 0 16px 16px;
+  background: rgb(255 255 255 / 0.92);
+  border-top: 1px solid var(--ctl);
   backdrop-filter: saturate(180%) blur(20px);
 }
-.save-msg {
-  flex: 1;
-  min-width: 0;
+.save-bar .primary {
+  width: 100%;
 }
 .save-msg p {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
 }
 .save-msg .idle {
-  color: var(--slate);
+  color: var(--steel);
 }
 .save-msg .saved {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: #1d6b3b;
 }
 .save-msg [role="alert"] {
-  padding: 0;
-  background: transparent;
-}
-
-.more-options {
-  margin-top: 40px;
-  border-top: 1px solid var(--ctl);
-}
-.more-options > summary {
-  padding: 16px 0;
-  color: var(--slate);
-  font-size: 0.9375rem;
-  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 8px;
 }
 
 @media (max-width: 960px) {
   .cfg {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    grid-template-areas: "stage" "form";
+    gap: 16px;
   }
   .cfg-stage {
     position: static;
   }
   .dash .page-head h1 {
     font-size: 2rem;
-  }
-  .save-capsule {
-    bottom: 12px;
   }
 }

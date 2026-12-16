@@ -106,7 +106,6 @@ export function CardDesigner({
   }
 
   const bump = (d: number) => setStamps(String(Math.min(MAX_STAMPS, Math.max(MIN_STAMPS, required + d))));
-  const swatchName = SWATCHES.find((x) => x.hex === color.toLowerCase())?.name;
 
   return (
     <div className="cfg">
@@ -149,33 +148,43 @@ export function CardDesigner({
       </section>
 
       <form action={formAction} className="cfg-form">
-        <section className="cfg-sec" aria-labelledby="h-logo">
-          <h2 id="h-logo">Tu logo.</h2>
-          <p className="sub">Es lo primero que ve tu cliente. Se ve mejor horizontal y sin fondo.</p>
-          <div className="logo-pick">
-            <span className="logo-thumb" style={{ background: color }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {walletBrand.logoSrc ? <img src={walletBrand.logoSrc} alt="Tu logo" /> : <small style={{ color: brand.textColor }}>Sin logo</small>}
+        <section className="cfg-sec" aria-labelledby="h-id">
+          <h2 id="h-id">Identidad de la tarjeta</h2>
+          <label className="f">
+            <span className="f-label">Nombre de la tarjeta</span>
+            <input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Tarjeta café" required maxLength={80} />
+          </label>
+          <div className="f">
+            <span className="f-label" id="l-logo">
+              Logo
             </span>
-            <label className="pill-btn">
-              {walletBrand.logoSrc ? "Cambiar logo" : "Elegir logo"}
-              <input
-                ref={fileInput}
-                name="logo"
-                type="file"
-                className="sr-only"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  setPreview(f ? URL.createObjectURL(f) : null);
-                  setWalletPreview(null);
-                  setSuggestion(null);
-                  if (f) prepare("tidy");
-                }}
-              />
-            </label>
+            <div className="logo-pick" role="group" aria-labelledby="l-logo">
+              <span className="logo-thumb" style={{ background: color }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {walletBrand.logoSrc ? <img src={walletBrand.logoSrc} alt="Tu logo" /> : <small style={{ color: brand.textColor }}>Sin logo</small>}
+              </span>
+              <label className="pill-btn">
+                <Icon name="upload" size={16} />
+                {walletBrand.logoSrc ? "Cambiar logo" : "Subir logo"}
+                <input
+                  ref={fileInput}
+                  name="logo"
+                  type="file"
+                  className="sr-only"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    setPreview(f ? URL.createObjectURL(f) : null);
+                    setWalletPreview(null);
+                    setSuggestion(null);
+                    if (f) prepare("tidy");
+                  }}
+                />
+              </label>
+            </div>
+            <span className="hint-line">PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.</span>
             {aiEnabled && (
-              <button type="button" className="pill-btn ghost" disabled={busy || !preview} onClick={() => prepare("ai")}>
+              <button type="button" className="pill-btn ghost small" disabled={busy || !preview} onClick={() => prepare("ai")}>
                 {busy ? "Adecuando…" : "Adecuar mi logo"}
               </button>
             )}
@@ -194,7 +203,7 @@ export function CardDesigner({
                 <img src={suggestion.png} alt="Versión adecuada" />
                 <figcaption style={{ color: brand.textColor }}>Adecuado</figcaption>
               </figure>
-              <p className="sub">{suggestion.note}</p>
+              <p className="hint-line">{suggestion.note}</p>
               <div className="logo-compare-actions">
                 <button type="button" className="primary" onClick={useSuggestion}>
                   Usar el adecuado
@@ -206,64 +215,52 @@ export function CardDesigner({
             </div>
           )}
 
-          <details className="disclose">
-            <summary>Consejos y tamaño</summary>
-            <ul>
-              <li>
-                <strong>Horizontal:</strong> en Wallet cabe en una franja de 3 de ancho por 1 de alto.
-              </li>
-              <li>
-                <strong>Sin fondo:</strong> si es blanco liso, lo quitamos solos.
-              </li>
-              <li>
-                <strong>Sin frases chicas:</strong> a ese tamaño no se leen.
-              </li>
-            </ul>
-            <label className="field">
-              Tamaño del logo
-              <span className="range-row">
-                <input
-                  name="logoScale"
-                  type="range"
-                  min={LOGO_SCALE_MIN}
-                  max={LOGO_SCALE_MAX}
-                  step={5}
-                  value={logoScale}
-                  onChange={(e) => setLogoScale(Number(e.target.value))}
-                  aria-valuetext={`${logoScale} %`}
-                />
-                <output>{logoScale} %</output>
-              </span>
-            </label>
-          </details>
+          <label className="row">
+            <span className="f-label">Tamaño del logo</span>
+            <span className="range-row">
+              <input
+                name="logoScale"
+                type="range"
+                min={LOGO_SCALE_MIN}
+                max={LOGO_SCALE_MAX}
+                step={5}
+                value={logoScale}
+                onChange={(e) => setLogoScale(Number(e.target.value))}
+                aria-valuetext={`${logoScale} %`}
+              />
+              <output>{logoScale} %</output>
+            </span>
+          </label>
         </section>
 
         <section className="cfg-sec" aria-labelledby="h-color">
-          <h2 id="h-color">Tu color.</h2>
-          <p className="sub">
-            {swatchName ? `${swatchName}. ` : ""}El texto se vuelve blanco o negro solo, para que siempre se lea.
-          </p>
+          <h2 id="h-color">Colores</h2>
+          <label className="row">
+            <span className="f-label">Fondo del pase</span>
+            <span className="color-pill">
+              <input name="color" type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Elegir el color del fondo" />
+              <code>{color.toUpperCase()}</code>
+            </span>
+          </label>
           <div className="swatches" role="group" aria-label="Colores sugeridos">
             {SWATCHES.map((c) => (
-              <button key={c.hex} type="button" className="swatch" style={{ background: c.hex }} aria-label={c.name} aria-pressed={color.toLowerCase() === c.hex} onClick={() => setColor(c.hex)} />
+              <button key={c.hex} type="button" className="swatch" style={{ background: c.hex }} aria-label={c.name} title={c.name} aria-pressed={color.toLowerCase() === c.hex} onClick={() => setColor(c.hex)} />
             ))}
-            <label className="swatch-custom">
-              <span className="sr-only">Elegir otro color</span>
-              <input name="color" type="color" value={color} onChange={(e) => setColor(e.target.value)} />
-              <code>{color.toUpperCase()}</code>
-            </label>
           </div>
+          <div className="row">
+            <span className="f-label">Texto y etiquetas</span>
+            <span className="color-pill static">
+              <i style={{ background: brand.textColor }} aria-hidden="true" />
+              <code>Automático</code>
+            </span>
+          </div>
+          <span className="hint-line">El texto pasa a blanco o negro solo, para que siempre se lea.</span>
         </section>
 
         <section className="cfg-sec" aria-labelledby="h-premio">
-          <h2 id="h-premio">Tu premio.</h2>
-          <p className="sub">Tu cliente junta visitas y canjea un premio.</p>
-          <label className="field">
-            Nombre de la tarjeta
-            <input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Tarjeta café" required maxLength={80} />
-          </label>
-          <label className="field">
-            Premio
+          <h2 id="h-premio">Premio y visitas</h2>
+          <label className="f">
+            <span className="f-label">Premio</span>
             <input name="rewardName" value={reward} onChange={(e) => setReward(e.target.value)} placeholder="Ej. Café gratis" required maxLength={80} />
           </label>
           {stampsLocked ? (
@@ -271,8 +268,10 @@ export function CardDesigner({
               Visitas para el premio: <strong>{program?.stampsRequired}</strong>. Ya hay sellos registrados, así que no se puede cambiar. Para otro número, archiva esta tarjeta y crea una nueva.
             </p>
           ) : (
-            <div className="field">
-              <span id="l-visitas">Visitas para el premio</span>
+            <div className="f">
+              <span className="f-label" id="l-visitas">
+                Visitas para el premio
+              </span>
               <div className="stepper" role="group" aria-labelledby="l-visitas">
                 <button type="button" aria-label="Una visita menos" disabled={required <= MIN_STAMPS} onClick={() => bump(-1)}>
                   −
@@ -285,51 +284,51 @@ export function CardDesigner({
               <span className="hint-line">Entre {MIN_STAMPS} y {MAX_STAMPS}. La última casilla es el premio.</span>
             </div>
           )}
-          <details className="disclose">
-            <summary>Ajustes avanzados</summary>
-            <label className="field">
+          <div className="f">
+            <label className="f-label" htmlFor="f-cooldown">
               Minutos entre visitas del mismo cliente
-              <input name="cooldownMinutes" type="number" min={0} max={1440} value={cooldown} onChange={(e) => setCooldown(e.target.value)} required />
-              <span className="hint-line">Evita que un cliente se selle dos veces seguidas. 0 = sin límite.</span>
             </label>
-          </details>
+            <input id="f-cooldown" name="cooldownMinutes" type="number" min={0} max={1440} value={cooldown} onChange={(e) => setCooldown(e.target.value)} required />
+            <span className="hint-line">Evita que un cliente se selle dos veces seguidas. 0 = sin límite.</span>
+          </div>
+        </section>
+
+        <section className="cfg-sec" aria-labelledby="h-textos">
+          <h2 id="h-textos">Textos de la tarjeta web</h2>
+          <label className="f">
+            <span className="f-label">Titular</span>
+            <input name="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Ej. Su próximo café, gratis." maxLength={HEADLINE_MAX} />
+            <span className="hint-line">
+              {headline.length}/{HEADLINE_MAX} · hasta 2 líneas
+            </span>
+          </label>
+          <label className="f">
+            <span className="f-label">Pie</span>
+            <input name="footer" value={footer} onChange={(e) => setFooter(e.target.value)} placeholder="Ej. {n} visitas · 1 café gratis" maxLength={FOOTER_MAX} />
+            <span className="hint-line">
+              {footer.length}/{FOOTER_MAX} · 1 línea. <code>{"{n}"}</code> se cambia por el número de visitas. Vacíos = textos por defecto. Solo salen en la tarjeta web.
+            </span>
+          </label>
         </section>
 
         <section className="cfg-sec" aria-labelledby="h-share">
-          <h2 id="h-share">Compártela.</h2>
-          <p className="sub">Ponlo en tu mostrador o mándalo por WhatsApp. Ahí tus clientes se registran y guardan su tarjeta.</p>
+          <h2 id="h-share">Compartir</h2>
+          <span className="hint-line first">Ponlo en tu mostrador o mándalo por WhatsApp. Ahí tus clientes se registran y guardan su tarjeta.</span>
           <div className="link-row">
             <code>{publicUrl}</code>
             <button type="button" className="pill-btn small" onClick={copyLink}>
-              {copied ? "¡Copiado!" : "Copiar"}
+              <Icon name={copied ? "check" : "copy"} size={14} />
+              {copied ? "Copiado" : "Copiar"}
             </button>
           </div>
-          <details className="disclose">
-            <summary>Textos de la tarjeta web</summary>
-            <label className="field">
-              Titular
-              <input name="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Ej. Su próximo café, gratis." maxLength={HEADLINE_MAX} />
-              <span className="hint-line">
-                {headline.length}/{HEADLINE_MAX} · hasta 2 líneas
-              </span>
-            </label>
-            <label className="field">
-              Pie
-              <input name="footer" value={footer} onChange={(e) => setFooter(e.target.value)} placeholder="Ej. {n} visitas · 1 café gratis" maxLength={FOOTER_MAX} />
-              <span className="hint-line">
-                {footer.length}/{FOOTER_MAX} · 1 línea. <code>{"{n}"}</code> se cambia por el número de visitas
-              </span>
-            </label>
-            <p className="hint-line">Si los dejas vacíos usamos unos por defecto. Solo salen en la tarjeta web.</p>
-          </details>
         </section>
 
-        <div className="save-capsule">
+        <div className="save-bar">
           <div className="save-msg" aria-live="polite">
             {state.error && <p role="alert">{state.error}</p>}
             {state.saved && (
               <p role="status" className="saved">
-                <Icon name="check" size={18} />
+                <Icon name="check" size={16} />
                 <span>Guardado. Tus clientes ya ven los cambios.</span>
               </p>
             )}
