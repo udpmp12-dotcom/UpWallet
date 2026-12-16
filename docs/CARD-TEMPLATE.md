@@ -55,7 +55,7 @@ La tarjeta web y el strip leen los **mismos valores**: el color de marca y los t
 | `headline` | texto | Negocio. **Máx. 40 caracteres, 2 líneas** | `programs.rules.headline` |
 | `footer` | texto | Negocio. **Máx. 40 caracteres, 1 línea**. `{n}` = visitas necesarias | `programs.rules.footer` |
 | textos fijos | texto | Plantilla: `Visitas`, `Cliente`, `Sube el brillo`, pastilla | `CARD_TEXT` en `src/lib/card-layout.ts` |
-| tipografía | fuente | Plus Jakarta Sans 800 (titular, nombre, cifras y pastilla), 700 (etiquetas y pie) | `src/components/customer/card-font.ts` |
+| tipografía | fuente | Plus Jakarta Sans 700 (titular, nombre, cifras, pastilla, etiquetas y pie) | `src/components/customer/card-font.ts` |
 
 Sin titular propio se usa "Tu próxima recompensa"; sin pie propio, "{n} visitas · premio" (`src/modules/programs/copy.ts`).
 
