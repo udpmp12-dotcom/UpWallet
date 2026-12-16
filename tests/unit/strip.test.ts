@@ -14,10 +14,10 @@ const alphaBox = async (png: Buffer) => {
 };
 
 describe("strip de Apple Wallet", () => {
-  it("entrega las tres resoluciones: 375x194, 750x388 y 1125x582", async () => {
+  it("entrega las tres resoluciones: 375x144, 750x288 y 1125x432", async () => {
     const files = (await stripImages(12, 7, "#ffffff"))!;
     expect(Object.keys(files).sort()).toEqual(["strip.png", "strip@2x.png", "strip@3x.png"]);
-    for (const [name, [w, h]] of Object.entries({ "strip.png": [375, 194], "strip@2x.png": [750, 388], "strip@3x.png": [1125, 582] })) {
+    for (const [name, [w, h]] of Object.entries({ "strip.png": [375, 144], "strip@2x.png": [750, 288], "strip@3x.png": [1125, 432] })) {
       const m = await sharp(files[name]!).metadata();
       expect([m.width, m.height, m.hasAlpha]).toEqual([w, h, true]);
     }
@@ -32,7 +32,7 @@ describe("strip de Apple Wallet", () => {
         expect(b.x0, `N=${n} v=${v}`).toBeGreaterThanOrEqual(84);
         expect(b.x1, `N=${n} v=${v}`).toBeLessThanOrEqual(1125 - 84);
         expect(b.y0).toBeGreaterThanOrEqual(0);
-        expect(b.y1).toBeLessThan(582);
+        expect(b.y1).toBeLessThan(432);
       }
     }
   });
@@ -41,16 +41,16 @@ describe("strip de Apple Wallet", () => {
     for (const n of [2, 5, 8, 12]) {
       const b = await alphaBox((await stripImages(n, 0, "#fff"))!["strip@3x.png"]!);
       expect(b.y0, `N=${n}`).toBeGreaterThanOrEqual(26);
-      expect(Math.abs(b.y0 - (582 - 1 - b.y1)), `N=${n}: centrado vertical`).toBeLessThanOrEqual(2);
+      expect(Math.abs(b.y0 - (432 - 1 - b.y1)), `N=${n}: centrado vertical`).toBeLessThanOrEqual(2);
       expect(b.y1 - b.y0 + 1, `N=${n}: alto ocupado`).toBeGreaterThanOrEqual(141); // la casilla mas chica (12 en 2 filas = 141) ya supera los 137 de antes
     }
     const two = await alphaBox((await stripImages(8, 0, "#fff"))!["strip@3x.png"]!);
-    expect(two.y1 - two.y0 + 1).toBe(438); // 2 filas de 210 + 18
+    expect(two.y1 - two.y0 + 1).toBe(360); // 2 filas de 171 + 18
   });
 
   it("el diametro depende de la fila mas ancha y del numero de filas", () => {
     expect(stampSize(rowSizes(12))).toBe(141); // 6 + 6: manda el ancho
-    expect(stampSize(rowSizes(8))).toBe(210); // 4 + 4: manda el alto
+    expect(stampSize(rowSizes(8))).toBe(171); // 4 + 4: manda el alto
     expect(stampSize(rowSizes(2))).toBe(220); // una fila de 2: tope
     expect(stampSize(rowSizes(6))).toBe(141);
   });

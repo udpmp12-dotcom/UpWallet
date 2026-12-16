@@ -1,20 +1,20 @@
 import { STRIP_PIECES } from "@/lib/card-art";
 import { rowSizes, tileState } from "@/lib/card-layout";
 
-// Dibujo del strip de Apple Wallet: 375 x 194 pt, a 1125 x 582 (@3x). Fondo transparente (hereda el backgroundColor del
+// Dibujo del strip de Apple Wallet: 375 x 144 pt, a 1125 x 432 (@3x). Fondo transparente (hereda el backgroundColor del
 // pase), sin texto: solo casillas e iconos vectoriales. Modulo puro: lo usan el servidor (PNG del pase) y la vista previa
 // del dueno, para que lo que se ve sea lo que llega a Wallet. Ver docs/CARD-TEMPLATE.md (2.3).
 //
 // Las casillas se agrandan para llenar el strip (cuanto menos "aire", mas compacto se ve el pase en Wallet): el diametro
 // depende de la fila mas ancha y del numero de filas. Las piezas (card-art) estan dibujadas a 137 px y se escalan.
 export const STRIP_W = 1125;
-export const STRIP_H = 582; // mas alto que los 432 de antes: llena el hueco entre los campos y el QR (ver docs/CARD-TEMPLATE.md)
+export const STRIP_H = 432;
 const BASE = 137; // diametro con el que estan dibujadas las piezas
 const GAP = 18;
 const SAFE = 84; // Apple puede recortar ~82 px por lado si reescala el strip
 const MARGIN = 36;
 const RING = 10; // el aro del premio disponible sobresale ~8 px (a escala 1) de la casilla
-const MAX_TWO_ROWS = 210;
+const MAX_TWO_ROWS = 171;
 const MAX_ONE_ROW = 220;
 
 /** Diametro de casilla para un reparto de filas: lo mas grande que cabe en ancho y alto. */

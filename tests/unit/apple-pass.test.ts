@@ -67,9 +67,9 @@ describe("pkpass", () => {
   it("incluye el strip en 3 resoluciones, con transparencia, y entra al manifest", async () => {
     const files = readZip(await buildPkpass(cfg, mkData(), opts));
     const dims = async (n: string) => { const m = await sharp(files[n]!).metadata(); return [m.width, m.height, m.hasAlpha]; };
-    expect(await dims("strip.png")).toEqual([375, 194, true]);
-    expect(await dims("strip@2x.png")).toEqual([750, 388, true]);
-    expect(await dims("strip@3x.png")).toEqual([1125, 582, true]);
+    expect(await dims("strip.png")).toEqual([375, 144, true]);
+    expect(await dims("strip@2x.png")).toEqual([750, 288, true]);
+    expect(await dims("strip@3x.png")).toEqual([1125, 432, true]);
     expect(Object.keys(JSON.parse(files["manifest.json"]!.toString()))).toEqual(expect.arrayContaining(["strip.png", "strip@2x.png", "strip@3x.png"]));
   });
 
