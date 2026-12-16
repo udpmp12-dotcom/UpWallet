@@ -50,4 +50,21 @@ export const sessions = pgTable(
   (t) => [index("sessions_staff_idx").on(t.staffId)],
 );
 
+/** Enlaces de recuperacion de contrasena (solo duenos). Se guarda el hash del token, nunca el token. Un solo uso. */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("password_resets_staff_idx").on(t.staffId)],
+);
+
 export type Staff = typeof staff.$inferSelect;

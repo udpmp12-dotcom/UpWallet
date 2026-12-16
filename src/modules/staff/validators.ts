@@ -14,3 +14,5 @@ export const staffLoginInput = z.object({ tenantSlug: slug, username, pin });
 
 export const createStaffInput = z.object({ name: z.string().trim().min(2).max(80), username, pin });
 export type CreateStaffInput = z.infer<typeof createStaffInput>;
+
+export const forgotInput = z.object({ email });

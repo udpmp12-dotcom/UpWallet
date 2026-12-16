@@ -22,6 +22,9 @@ const schema = z.object({
   // Limitador de frecuencia compartido entre replicas (Upstash Redis, API REST). Sin configurar usa memoria local.
   UPSTASH_REDIS_REST_URL: optionalUrl,
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  // Correo (Resend): recuperacion de contrasena. Sin configurar, el enlace solo se registra en el log (desarrollo).
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().optional(), // ej. "UpWallet <no-reply@upwallet.com.mx>"; el dominio debe estar verificado en Resend
   // "Adecuar mi logo": un modelo de OpenAI lee el logo y dice donde esta cada pieza. Sin llave el boton se oculta.
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_LOGO_MODEL: z.string().default("gpt-4o"),
@@ -40,6 +43,7 @@ const schema = z.object({
 // Un grupo a medias es un error de configuracion: mejor fallar al arrancar que ofrecer un boton roto.
 const GROUPS: Record<string, string[]> = {
   Stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_PRO"],
+  Correo: ["RESEND_API_KEY", "EMAIL_FROM"],
   "Upstash Redis": ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
   "Google Wallet": ["GOOGLE_WALLET_ISSUER_ID", "GOOGLE_WALLET_SERVICE_ACCOUNT_JSON"],
   "Apple Wallet": [
