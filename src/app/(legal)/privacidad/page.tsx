@@ -29,7 +29,9 @@ export default function PrivacyPage() {
           por cuenta del negocio, como encargado, para operar la tarjeta.
         </li>
       </ul>
-      <p>Contacto para cualquier tema de privacidad: {mail}.</p>
+      <p>
+        Contacto para cualquier tema de privacidad: {mail} o al teléfono <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
+      </p>
 
       <h2>Qué datos tratamos</h2>
       <h3>De los clientes finales</h3>

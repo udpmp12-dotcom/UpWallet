@@ -15,6 +15,9 @@ export default function SupportPage() {
         <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> y te respondemos lo antes posible. Incluye el nombre del negocio y,
         si puedes, una captura de pantalla de lo que ves.
       </p>
+      <p>
+        También puedes llamarnos al <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
+      </p>
 
       <h2>Si eres cliente de un negocio</h2>
       <h3>¿Cómo guardo mi tarjeta en el teléfono?</h3>

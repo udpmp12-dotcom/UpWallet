@@ -84,7 +84,7 @@ export default function TermsPage() {
       <h2>11. Ley aplicable y contacto</h2>
       <p>
         Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier duda escribe a{" "}
-        <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.
+        <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a> o llama al <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
       </p>
     </article>
   );
