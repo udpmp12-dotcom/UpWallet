@@ -59,6 +59,21 @@ describe("sellos", () => {
     }
   });
 
+  it("cada dibujo esta centrado a ojo: el punto medio entre el centro de su caja y su centro de masa cae en el centro de la casilla", async () => {
+    for (const s of STAMP_LIST.filter((x) => x.size === 1)) {
+      const W = 200;
+      const buf = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" viewBox="0 0 100 100"><rect width="100" height="100" fill="#000"/><path fill="#fff" fill-rule="evenodd" d="${s.path}"/></svg>`))
+        .removeAlpha()
+        .raw()
+        .toBuffer();
+      let n = 0, sx = 0, sy = 0, x0 = W, x1 = 0, y0 = W, y1 = 0;
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (buf[(y * W + x) * 3]! > 127) { n++; sx += x; sy += y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const u = W / 100;
+      expect(Math.abs(((x0 + x1) / 2 / u + sx / n / u) / 2 - 50), `${s.id} en x`).toBeLessThan(3);
+      expect(Math.abs(((y0 + y1) / 2 / u + sy / n / u) / 2 - 50), `${s.id} en y`).toBeLessThan(3);
+    }
+  });
+
   it("el lector rechaza SVG con scripts, sin viewBox 100 o con colores", () => {
     const ok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="20" fill="#000"/></svg>';
     expect(builder.glyphOf(ok, "ok.svg")).toMatch(/^M/);

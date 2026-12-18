@@ -9,6 +9,9 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 
 const dir = new URL("../docs/stamps/", import.meta.url);
 const NAMES = { nova: "Nova", diamante: "Diamante", modulo: "Módulo", delta: "Delta", bloque: "Bloque", punto: "Punto", destello: "Destello", hexa: "Hexa", axis: "Axis", flora: "Flora" };
+// Ajuste optico (en el lienzo de 100): el centro de masa de un triangulo queda mas abajo que el centro de su caja, y asi se ve
+// "caido". Se sube para que el peso visual quede en el centro de la casilla (medido con el centroide de los pixeles).
+const OPTICAL = { delta: [0, -4.8] };
 const r2 = (n) => String(Math.round(n * 100) / 100);
 const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
 
@@ -124,7 +127,8 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const out = files.map((f) => {
     const id = f.replace(/^\d+-/, "").replace(/\.svg$/, "");
     if (!NAMES[id]) throw new Error(`${f}: falta su nombre en NAMES`);
-    const cmds = parsePath(glyphOf(readFileSync(new URL(f, dir), "utf8"), f));
+    const [ox, oy] = OPTICAL[id] ?? [0, 0];
+    const cmds = parsePath(mapPath(parsePath(glyphOf(readFileSync(new URL(f, dir), "utf8"), f)), 1, ox, oy));
     const path = mapPath(cmds, k, 50 - 50 * k, 50 - 50 * k); // espacio de casilla (100)
     const strip = mapPath(parsePath(path), 1.37, 0, 0); // pieza de 137 del strip
     const piece = `<path fill=\\"{{fg}}\\" fill-rule=\\"evenodd\\" d=\\"M0 68.5A68.5 68.5 0 1 0 137 68.5A68.5 68.5 0 1 0 0 68.5Z${strip}\\"/>`;
