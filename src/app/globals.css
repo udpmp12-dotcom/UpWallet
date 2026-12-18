@@ -62,7 +62,8 @@ nav {
 .dash,
 .cust,
 .scan,
-.auth {
+.auth,
+.legal {
   --accent: #1d4ed8;
   --accent-soft: #eaf0fe;
   --panel: #fff;
@@ -2578,4 +2579,66 @@ form > p + button {
     border-right-color: currentColor;
     opacity: 0.6;
   }
+}
+
+/* Paginas publicas: soporte, privacidad y terminos */
+.legal-head {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 8px;
+}
+.legal main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 20px 40px;
+  line-height: 1.65;
+}
+.legal h1 {
+  margin: 8px 0 4px;
+  font-size: 1.9rem;
+}
+.legal h2 {
+  margin: 32px 0 8px;
+  font-size: 1.25rem;
+}
+.legal h3 {
+  margin: 20px 0 4px;
+  font-size: 1rem;
+}
+.legal p,
+.legal li {
+  color: #374151;
+}
+.legal ul {
+  padding-left: 1.25rem;
+}
+.legal a {
+  color: var(--accent);
+}
+.legal-date {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+.legal-foot {
+  padding: 16px 16px 40px;
+}
+.legal-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 0.9rem;
+}
+.legal-links a {
+  color: #6b7280;
+  text-decoration: none;
+}
+.legal-links a:hover {
+  color: #111827;
+  text-decoration: underline;
+}
+.auth main .legal-links,
+.home .legal-links {
+  margin-top: 28px;
 }

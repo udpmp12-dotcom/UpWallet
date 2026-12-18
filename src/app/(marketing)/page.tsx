@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalLinks } from "@/components/ui/legal-links";
 import { UpWalletLogo } from "@/components/ui/upwallet-logo";
 
 export default function HomePage() {
@@ -11,6 +12,7 @@ export default function HomePage() {
         <Link href="/login" className="btn-link">
           Iniciar sesión
         </Link>
+        <LegalLinks />
       </main>
     </div>
   );
