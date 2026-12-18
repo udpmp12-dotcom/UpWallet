@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
 # ---- dependencias (con las de desarrollo, para compilar)
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
 # ---- compilacion. No hace falta ninguna variable de entorno ni secreto: no se hornean en la imagen.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
@@ -15,13 +15,13 @@ COPY . .
 RUN npm run build
 
 # ---- dependencias de produccion (para el trabajo de migraciones)
-FROM node:22-alpine AS prod-deps
+FROM node:25-alpine AS prod-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 # ---- trabajo de migraciones:  docker run --rm -e DATABASE_MIGRATION_URL=... <imagen>:migrate
-FROM node:22-alpine AS migrate
+FROM node:25-alpine AS migrate
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/node_modules ./node_modules
@@ -32,7 +32,7 @@ USER node
 CMD ["node", "scripts/migrate.mjs"]
 
 # ---- aplicacion (etapa final = destino por defecto)
-FROM node:22-alpine AS runner
+FROM node:25-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
