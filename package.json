@@ -42,7 +42,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "node-forge": "^1.4.0",
-    "typescript": "~6.0",
+    "typescript": "~7.0",
     "vitest": "^5.0.5"
   },
   "engines": {
