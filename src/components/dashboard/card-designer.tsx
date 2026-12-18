@@ -5,6 +5,7 @@ import { SampleQr } from "@/components/customer/sample-qr";
 import { CardView } from "@/components/customer/stamp-card";
 import { Icon } from "@/components/ui/icon";
 import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
+import type { QrMatrix } from "@/lib/qr-matrix";
 import { DEFAULT_STAMP, STAMP_LIST, stampOf } from "@/lib/stamps";
 import { createCardAction, updateCardAction, type CardState } from "@/modules/programs/card-actions";
 import { prepareLogoAction, type PrepareLogoState } from "@/modules/tenants/branding-actions";
@@ -44,6 +45,23 @@ function Panel({ title, summary, open, children }: { title: string; summary: Rea
   );
 }
 
+const QUIET = 4; // zona de silencio del QR, en modulos (lo que pide el estandar)
+
+/** El QR de compartir como SVG suelto: negro sobre blanco y con su zona de silencio, para imprimirlo o mandarlo. */
+function qrSvg(m: QrMatrix, px?: number): string {
+  const s = m.size + QUIET * 2;
+  const dim = px ? ` width="${px}" height="${px}"` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"${dim} shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path transform="translate(${QUIET} ${QUIET})" d="${m.path}" fill="#000"/></svg>`;
+}
+
+function saveBlob(blob: Blob, name: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number; stamp?: string };
 
 /** Editor de la tarjeta con vista previa en vivo: lo que se escribe, el color y el logo se ven al instante en la tarjeta. */
@@ -56,6 +74,7 @@ export function CardDesigner({
   logoSrc,
   aiEnabled,
   publicUrl,
+  shareQr,
 }: {
   program: Program | null; // null = tarjeta nueva
   stampsLocked: boolean;
@@ -65,6 +84,7 @@ export function CardDesigner({
   logoSrc: string | null;
   aiEnabled: boolean;
   publicUrl: string;
+  shareQr: QrMatrix; // el QR del enlace de compartir (se calcula en el servidor)
 }) {
   const action = program ? updateCardAction.bind(null, program.id) : createCardAction;
   const [state, formAction, pending] = useActionState<CardState, FormData>(action, {});
@@ -83,6 +103,7 @@ export function CardDesigner({
   const fileInput = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"apple" | "web">("apple");
   const [copied, setCopied] = useState(false);
+  const [shareView, setShareView] = useState<"link" | "qr">("link");
   const [hexDraft, setHexDraft] = useState<string | null>(null); // lo que se va escribiendo en el campo del color
 
   // Al cambiar de tarjeta o guardar, el logo nuevo ya viene del servidor
@@ -125,6 +146,25 @@ export function CardDesigner({
     await navigator.clipboard.writeText(publicUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  const qrFile = `qr-${publicUrl.split("/").pop() || "tarjeta"}`;
+  function downloadQrSvg() {
+    saveBlob(new Blob([qrSvg(shareQr)], { type: "image/svg+xml" }), `${qrFile}.svg`);
+  }
+  /** PNG grande (~1024 px) con modulos de tamano entero, para que quede nitido al imprimir. */
+  async function downloadQrPng() {
+    const total = shareQr.size + QUIET * 2;
+    const px = Math.ceil(1024 / total) * total;
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(shareQr, px))}`;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = px;
+    const ctx = canvas.getContext("2d")!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, px, px);
+    canvas.toBlob((b) => b && saveBlob(b, `${qrFile}.png`), "image/png");
   }
 
   const bump = (d: number) => setStamps(String(Math.min(MAX_STAMPS, Math.max(MIN_STAMPS, required + d))));
@@ -362,15 +402,43 @@ export function CardDesigner({
           </span>
         </Panel>
 
-        <Panel title="Compartir" summary="Enlace de registro">
+        <Panel title="Compartir" summary={shareView === "qr" ? "Código QR" : "Enlace"}>
           <span className="hint-line first">Ponlo en tu mostrador o mándalo por WhatsApp. Ahí tus clientes se registran y guardan su tarjeta.</span>
-          <div className="link-row">
-            <code>{publicUrl}</code>
-            <button type="button" className="pill-btn small" onClick={copyLink}>
-              <Icon name={copied ? "check" : "copy"} size={14} />
-              {copied ? "Copiado" : "Copiar"}
+          <div className="segmented wide" role="group" aria-label="Cómo compartir">
+            <button type="button" aria-pressed={shareView === "link"} onClick={() => setShareView("link")}>
+              Enlace
+            </button>
+            <button type="button" aria-pressed={shareView === "qr"} onClick={() => setShareView("qr")}>
+              Código QR
             </button>
           </div>
+          {shareView === "link" ? (
+            <div className="link-row">
+              <code>{publicUrl}</code>
+              <button type="button" className="pill-btn small" onClick={copyLink}>
+                <Icon name={copied ? "check" : "copy"} size={14} />
+                {copied ? "Copiado" : "Copiar"}
+              </button>
+            </div>
+          ) : (
+            <div className="share-qr">
+              <svg className="qr-box" viewBox={`0 0 ${shareQr.size + QUIET * 2} ${shareQr.size + QUIET * 2}`} shapeRendering="crispEdges" role="img" aria-label="Código QR para registrarse">
+                <rect width="100%" height="100%" fill="#fff" />
+                <path transform={`translate(${QUIET} ${QUIET})`} d={shareQr.path} fill="#000" />
+              </svg>
+              <div className="qr-actions">
+                <button type="button" className="pill-btn small" onClick={downloadQrPng}>
+                  <Icon name="download" size={14} />
+                  Descargar PNG
+                </button>
+                <button type="button" className="pill-btn small" onClick={downloadQrSvg}>
+                  <Icon name="download" size={14} />
+                  Descargar SVG
+                </button>
+              </div>
+              <span className="hint-line">Al escanearlo se abre el mismo enlace. Imprímelo en tu mostrador o en un cartel.</span>
+            </div>
+          )}
         </Panel>
 
         <div className="save-bar">

@@ -3,6 +3,7 @@ import { CardDesigner } from "@/components/dashboard/card-designer";
 import { Icon } from "@/components/ui/icon";
 import { requireRole } from "@/lib/auth/permissions";
 import { env } from "@/lib/env";
+import { qrMatrix } from "@/lib/qr-matrix";
 import { archiveProgramAction } from "@/modules/programs/actions";
 import { listPrograms } from "@/modules/programs/service";
 import { getBrand, getTenant } from "@/modules/tenants/service";
@@ -75,6 +76,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
         logoSrc={logoSrc}
         aiEnabled={Boolean(env.OPENAI_API_KEY)}
         publicUrl={publicUrl}
+        shareQr={qrMatrix(publicUrl)}
       />
 
       {selected?.status === "active" && (
