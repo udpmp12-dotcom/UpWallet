@@ -41,7 +41,7 @@ jobs:
     steps:
       # Recomendado: fijar estas acciones a un SHA de commit en vez de a una etiqueta
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
