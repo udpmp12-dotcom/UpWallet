@@ -289,7 +289,7 @@ describe("actualizacion de pases tras un movimiento (APNs + Google)", () => {
     expect(decodeURIComponent(cls.url)).toContain(`.p_${s.programId}`);
     const body = JSON.parse(cls.body!);
     expect(body.hexBackgroundColor).toBe("#336699");
-    expect(body.programLogo.sourceUri.uri).toBe(`https://app.test.example/api/brand/${s.slug}/logo?v=${(await getBrand(s.tenantId)).color.slice(1)}`);
+    expect(body.programLogo.sourceUri.uri).toBe(`https://app.test.example/api/brand/${s.slug}/logo?v=${(await getBrand(s.tenantId)).color.slice(1)}&g=1`);
     expect(apns.requests).toHaveLength(1);
   });
 });

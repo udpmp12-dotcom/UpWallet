@@ -19,12 +19,14 @@ const objectId = (cfg: GoogleConfig, d: PassData) => `${cfg.issuerId}.c_${d.card
 /** Campos que cambian con cada movimiento: tambien son los unicos que se actualizan por la API. */
 function mutableFields(d: PassData) {
   return {
+    // Imagen grande con la cuadricula de visitas: cambia con cada visita (URL nueva)
+    ...(d.heroUrl ? { heroImage: { sourceUri: { uri: d.heroUrl }, contentDescription: { defaultValue: { language: "es", value: `${d.balance} de ${d.required} visitas` } } } } : {}),
     loyaltyPoints: { label: "Visitas", balance: { string: `${d.balance}/${d.required}` } },
     textModulesData: [
       {
         id: "reward",
         header: d.rewardReady ? "¡Premio disponible!" : "Premio",
-        body: `${d.required} sellos = ${d.rewardName}`,
+        body: `${d.required} visitas = ${d.rewardName}`,
       },
     ],
   };

@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { withTenant } from "@/lib/db/tenant-context";
 import { env } from "@/lib/env";
+import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
 import { DEFAULT_STAMP } from "@/lib/stamps";
 import { logger } from "@/lib/logger";
 import { verifyWalletAuthToken, walletAuthToken } from "@/lib/security/qr-signing";
@@ -10,9 +11,10 @@ import { cards } from "@/modules/customers/schema";
 import { getCardById, getTenantIdByCard, issueWalletCode } from "@/modules/customers/service";
 import type { Brand } from "@/modules/tenants/brand";
 import { getProgram, listPrograms } from "@/modules/programs/service";
-import { getBrand, getLogo, getTenant } from "@/modules/tenants/service";
+import { getBrand, getLogo, getTenant, getTenantIdBySlug } from "@/modules/tenants/service";
 import { getCardSummary, getLastMovementAt } from "@/modules/transactions/service";
 import { buildPkpass, pushToDevices } from "./apple";
+import { googleHeroPng } from "./google-images";
 import { appleConfig, googleConfig } from "./config";
 import { buildSaveUrl, patchClass, patchObject } from "./google";
 import { walletRegistrations } from "./schema";
@@ -35,6 +37,7 @@ export type PassData = {
   logoPng: Buffer | null; // para Apple (se embebe en el pase)
   logoScale: number; // % del maximo (160 x 50 pt) que ocupa el logo en el pase de Apple
   logoUrl: string; // para Google (descarga publica); siempre responde una imagen
+  heroUrl?: string | null; // para Google: imagen grande con la cuadricula de visitas (null si no cabe en la cuadricula)
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,7 +45,28 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Que botones ofrecer. */
 // ?v= cambia al cambiar el logo o el color: Google no reutiliza una copia vieja
 const logoUrlFor = (slug: string, brand: Brand) =>
-  `${env.NEXT_PUBLIC_APP_URL}/api/brand/${slug}/logo?v=${brand.logoVersion ?? brand.color.slice(1)}`;
+  `${env.NEXT_PUBLIC_APP_URL}/api/brand/${slug}/logo?v=${brand.logoVersion ?? brand.color.slice(1)}&g=1`;
+
+// Imagen grande de Google: la URL cambia con las visitas, el color y el sello para que Google descargue la nueva
+const heroUrlFor = (slug: string, cardId: string, v: { balance: number; required: number; color: string; stamp: string }) =>
+  v.required >= MIN_STAMPS && v.required <= MAX_STAMPS
+    ? `${env.NEXT_PUBLIC_APP_URL}/api/wallet/google/hero/${slug}/${cardId}?v=${v.balance}-${v.required}-${v.color.slice(1)}-${v.stamp}`
+    : null;
+
+/** Imagen grande del pase de Google (PNG). null si la tarjeta no existe o no cabe en la cuadricula. Nunca lanza. */
+export async function googleHeroImage(tenantSlug: string, cardId: string): Promise<Buffer | null> {
+  if (!UUID.test(cardId)) return null;
+  try {
+    const tenantId = await getTenantIdBySlug(tenantSlug);
+    if (!tenantId) return null;
+    const [summary, card, brand] = await Promise.all([getCardSummary(tenantId, cardId), getCardById(tenantId, cardId), getBrand(tenantId)]);
+    if (!card) return null;
+    const program = await getProgram(tenantId, card.programId);
+    return await googleHeroPng(summary.required, summary.balance, brand.textColor, brand.color, program?.rules.stamp ?? DEFAULT_STAMP);
+  } catch {
+    return null;
+  }
+}
 
 export function walletAvailability() {
   return { google: googleConfig() !== null, apple: appleConfig() !== null };
@@ -58,6 +82,7 @@ export async function getPassData(tenantId: string, cardId: string): Promise<Pas
   ]);
   if (!card || !tenant) throw new Error("Tarjeta no encontrada");
   const program = await getProgram(tenantId, card.programId);
+  const stamp = program?.rules.stamp ?? DEFAULT_STAMP;
   return {
     tenantName: tenant.name,
     programId: card.programId,
@@ -68,13 +93,14 @@ export async function getPassData(tenantId: string, cardId: string): Promise<Pas
     required: summary.required,
     rewardName: summary.rewardName,
     rewardReady: summary.rewardReady,
-    stamp: program?.rules.stamp ?? DEFAULT_STAMP,
+    stamp,
     walletCode: issueWalletCode(tenantId, cardId),
     brandColor: brand.color,
     textColor: brand.textColor,
     logoPng: logo?.png ?? null,
     logoScale: brand.logoScale,
     logoUrl: logoUrlFor(tenant.slug, brand),
+    heroUrl: heroUrlFor(tenant.slug, cardId, { balance: summary.balance, required: summary.required, color: brand.color, stamp }),
   };
 }
 

@@ -13,7 +13,8 @@ const PROGRAM = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const data: PassData = {
   tenantName: "Cafe Prueba", programId: PROGRAM, programName: "Tarjeta cafe", cardId: CARD, customerName: "Maria Cliente",
   balance: 3, required: 8, rewardName: "Cafe gratis", rewardReady: false, walletCode: "LC1W.t.c.sig",
-  brandColor: "#f4c430", textColor: "#000000", logoPng: null, logoScale: 100, logoUrl: "https://app.example.com/api/brand/cafe/logo?v=1",
+  brandColor: "#f4c430", textColor: "#000000", logoPng: null, logoScale: 100, logoUrl: "https://app.example.com/api/brand/cafe/logo?v=1&g=1",
+  heroUrl: "https://app.example.com/api/wallet/google/hero/cafe/22222222-2222-2222-2222-222222222222?v=3-8-f4c430-estrella",
 };
 
 const decode = (jwt: string) => {
@@ -42,6 +43,16 @@ describe("enlace Guardar en Google Wallet", () => {
     expect(cls.programLogo.sourceUri.uri).toBe(data.logoUrl);
     expect(cls.hexBackgroundColor).toBe("#f4c430");
     expect(cls.reviewStatus).toBe("UNDER_REVIEW");
+  });
+  it("el objeto lleva la imagen grande con las visitas y el texto dice visitas, no sellos", () => {
+    const obj = claims.payload.loyaltyObjects[0];
+    expect(obj.heroImage.sourceUri.uri).toBe(data.heroUrl);
+    expect(obj.textModulesData[0].body).toBe("8 visitas = Cafe gratis");
+    expect(JSON.stringify(claims)).not.toContain("sellos");
+  });
+  it("sin imagen grande (programa de mas de 12 casillas) el objeto no lleva heroImage", () => {
+    const sin = __internal.loyaltyObject(cfg, { ...data, heroUrl: null });
+    expect("heroImage" in sin).toBe(false);
   });
   it("el objeto lleva saldo y el codigo estatico; el JWT no filtra la llave privada", () => {
     const obj = claims.payload.loyaltyObjects[0];
@@ -87,7 +98,7 @@ describe("actualizacion por API", () => {
     expect(p.url).toBe(`https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${encodeURIComponent(`${cfg.issuerId}.c_${CARD}`)}`);
     expect(p.auth).toBe("Bearer tok-123");
     const body = JSON.parse(p.body!);
-    expect(Object.keys(body).sort()).toEqual(["loyaltyPoints", "textModulesData"]);
+    expect(Object.keys(body).sort()).toEqual(["heroImage", "loyaltyPoints", "textModulesData"]);
     expect(body.loyaltyPoints.balance.string).toBe("4/8");
   });
   it("reutiliza el token de acceso (una sola llamada OAuth)", async () => {
