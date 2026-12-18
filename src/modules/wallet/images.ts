@@ -18,7 +18,7 @@ const LOGOS: [string, number, number][] = [["logo.png", 160, 50], ["logo@2x.png"
 export async function appleImages(
   logoPng: Buffer | null,
   brandColor: string,
-  stamps?: { required: number; balance: number; textColor: string },
+  stamps?: { required: number; balance: number; textColor: string; stamp?: string },
   logoScale: number = LOGO_SCALE_MAX,
 ): Promise<Record<string, Buffer>> {
   const [r, g, b] = parseHex(brandColor);
@@ -40,7 +40,7 @@ export async function appleImages(
   for (const [name, w, h] of LOGOS) {
     files[name] = await sharp(logo).resize(Math.round((w * logoScale) / LOGO_SCALE_MAX), Math.round((h * logoScale) / LOGO_SCALE_MAX), { fit: "inside", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
   }
-  const strip = stamps ? await stripImages(stamps.required, stamps.balance, stamps.textColor) : null;
+  const strip = stamps ? await stripImages(stamps.required, stamps.balance, stamps.textColor, stamps.stamp) : null;
   if (strip) Object.assign(files, strip);
   return files;
 }

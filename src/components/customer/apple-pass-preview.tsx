@@ -12,6 +12,7 @@ import type { CardBrand } from "./stamp-card";
 export function ApplePassPreview({
   brand,
   businessName,
+  stamp,
   rewardName,
   customerName,
   balance,
@@ -19,6 +20,7 @@ export function ApplePassPreview({
 }: {
   brand: CardBrand;
   businessName: string;
+  stamp?: string;
   rewardName: string;
   customerName: string;
   balance: number;
@@ -26,7 +28,7 @@ export function ApplePassPreview({
 }) {
   const ready = balance >= required;
   const hasStrip = required >= MIN_STAMPS && required <= MAX_STAMPS;
-  const strip = hasStrip ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stripSvg(required, balance, brand.textColor))}` : null;
+  const strip = hasStrip ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stripSvg(required, balance, brand.textColor, stamp))}` : null;
 
   // Wallet suaviza los pases claros con un degradado hacia gris abajo (en los oscuros no se nota)
   const light = brand.textColor.toLowerCase() !== "#ffffff";

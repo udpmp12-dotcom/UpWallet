@@ -68,7 +68,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
 
       <CardDesigner
         key={selected?.id ?? "nueva"}
-        program={selected ? { id: selected.id, name: selected.name, rewardName: selected.rules.rewardName, stampsRequired: selected.rules.stampsRequired, cooldownMinutes: selected.rules.cooldownMinutes } : null}
+        program={selected ? { id: selected.id, name: selected.name, rewardName: selected.rules.rewardName, stampsRequired: selected.rules.stampsRequired, cooldownMinutes: selected.rules.cooldownMinutes, stamp: selected.rules.stamp } : null}
         stampsLocked={stampsLocked}
         businessName={tenant.name}
         initialColor={brand.color}

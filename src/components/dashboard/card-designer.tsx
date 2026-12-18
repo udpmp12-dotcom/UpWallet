@@ -1,26 +1,50 @@
 "use client";
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { ApplePassPreview } from "@/components/customer/apple-pass-preview";
 import { SampleQr } from "@/components/customer/sample-qr";
 import { CardView } from "@/components/customer/stamp-card";
 import { Icon } from "@/components/ui/icon";
 import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
+import { DEFAULT_STAMP, STAMP_LIST, stampOf } from "@/lib/stamps";
 import { createCardAction, updateCardAction, type CardState } from "@/modules/programs/card-actions";
 import { prepareLogoAction, type PrepareLogoState } from "@/modules/tenants/branding-actions";
 import { LOGO_SCALE_MAX, LOGO_SCALE_MIN, textColorFor } from "@/modules/tenants/brand";
 
-// Colores de partida: el dueño casi nunca sabe qué hex quiere
-const SWATCHES: { hex: string; name: string }[] = [
-  { hex: "#1d1d1f", name: "Negro" },
-  { hex: "#ffffff", name: "Blanco" },
-  { hex: "#c8102e", name: "Rojo" },
+// Colores de partida: el dueño casi nunca sabe qué hex quiere. Del más neutro al más vivo; "Otro" abre el selector completo.
+const PALETTE: { hex: string; name: string }[] = [
+  { hex: "#000000", name: "Negro" },
+  { hex: "#1d1d1f", name: "Grafito" },
+  { hex: "#14213d", name: "Marino" },
   { hex: "#0071e3", name: "Azul" },
+  { hex: "#0ea5e9", name: "Celeste" },
   { hex: "#0f7b4a", name: "Verde" },
+  { hex: "#14b8a6", name: "Turquesa" },
   { hex: "#6d28d9", name: "Morado" },
+  { hex: "#7b1e3a", name: "Vino" },
+  { hex: "#c8102e", name: "Rojo" },
+  { hex: "#ea580c", name: "Naranja" },
+  { hex: "#f5b301", name: "Mostaza" },
+  { hex: "#6f4e37", name: "Café" },
   { hex: "#d6336c", name: "Rosa" },
+  { hex: "#ffffff", name: "Blanco" },
 ];
+const HEX = /^#[0-9a-f]{6}$/;
 
-type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number };
+/** Menú plegable del panel: solo uno abierto a la vez (mismo `name`), con un resumen de lo elegido a la derecha. */
+function Panel({ title, summary, open, children }: { title: string; summary: ReactNode; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="cfg-acc" name="cfg-panel" open={open || undefined}>
+      <summary>
+        <span className="acc-title">{title}</span>
+        <span className="acc-sum">{summary}</span>
+        <Icon name="chevron-down" size={16} />
+      </summary>
+      <div className="acc-body">{children}</div>
+    </details>
+  );
+}
+
+type Program = { id: string; name: string; rewardName: string; stampsRequired: number; cooldownMinutes: number; stamp?: string };
 
 /** Editor de la tarjeta con vista previa en vivo: lo que se escribe, el color y el logo se ven al instante en la tarjeta. */
 export function CardDesigner({
@@ -49,6 +73,7 @@ export function CardDesigner({
   const [reward, setReward] = useState(program?.rewardName ?? "");
   const [stamps, setStamps] = useState(String(program?.stampsRequired ?? 8));
   const [cooldown, setCooldown] = useState(String(program?.cooldownMinutes ?? 5));
+  const [stamp, setStamp] = useState<string>(stampOf(program?.stamp ?? DEFAULT_STAMP).id);
   const [color, setColor] = useState(initialColor);
   const [logoScale, setLogoScale] = useState(initialLogoScale);
   const [preview, setPreview] = useState<string | null>(null); // logo elegido, tal cual (tarjeta web)
@@ -58,6 +83,7 @@ export function CardDesigner({
   const fileInput = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"apple" | "web">("apple");
   const [copied, setCopied] = useState(false);
+  const [hexDraft, setHexDraft] = useState<string | null>(null); // lo que se va escribiendo en el campo del color
 
   // Al cambiar de tarjeta o guardar, el logo nuevo ya viene del servidor
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
@@ -120,11 +146,12 @@ export function CardDesigner({
         </div>
         <div className="cust preview-frame stage-card">
           {view === "apple" ? (
-            <ApplePassPreview brand={walletBrand} businessName={businessName} rewardName={reward || "Tu premio"} customerName="Ana" balance={sample} required={required} />
+            <ApplePassPreview brand={walletBrand} businessName={businessName} stamp={stamp} rewardName={reward || "Tu premio"} customerName="Ana" balance={sample} required={required} />
           ) : (
             <CardView
               brand={brand}
               businessName={businessName}
+              stamp={stamp}
               customerName="Ana"
               balance={sample}
               required={required}
@@ -141,9 +168,17 @@ export function CardDesigner({
         <p className="stage-note">Con un cliente de ejemplo. El QR de muestra no sirve para sellar; el real es único para cada cliente.</p>
       </section>
 
-      <form action={formAction} className="cfg-form">
-        <section className="cfg-sec" aria-labelledby="h-id">
-          <h2 id="h-id">Identidad de la tarjeta</h2>
+      <form
+        action={formAction}
+        className="cfg-form"
+        // Un campo vacio dentro de un menu cerrado no se puede enfocar y bloquearia el envio sin avisar: se abre el menu del
+        // primer campo con error (solo el primero: como solo hay un menu abierto a la vez, abrir otro cerraria ese)
+        onInvalidCapture={(e) => {
+          const el = e.target as HTMLElement;
+          if (el === e.currentTarget.querySelector(":invalid")) el.closest("details")?.setAttribute("open", "");
+        }}
+      >
+        <Panel title="Identidad" summary={name.trim() || "Sin nombre"} open>
           <label className="f">
             <span className="f-label">Nombre de la tarjeta</span>
             <input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Tarjeta café" required maxLength={80} />
@@ -157,31 +192,32 @@ export function CardDesigner({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {walletBrand.logoSrc ? <img src={walletBrand.logoSrc} alt="Tu logo" /> : <small style={{ color: brand.textColor }}>Sin logo</small>}
               </span>
-              <label className="pill-btn">
-                <Icon name="upload" size={16} />
-                {walletBrand.logoSrc ? "Cambiar logo" : "Subir logo"}
-                <input
-                  ref={fileInput}
-                  name="logo"
-                  type="file"
-                  className="sr-only"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    setPreview(f ? URL.createObjectURL(f) : null);
-                    setWalletPreview(null);
-                    setSuggestion(null);
-                    if (f) prepare("tidy");
-                  }}
-                />
-              </label>
+              <div className="logo-btns">
+                <label className="pill-btn" title="PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.">
+                  <Icon name="upload" size={16} />
+                  {walletBrand.logoSrc ? "Cambiar" : "Subir logo"}
+                  <input
+                    ref={fileInput}
+                    name="logo"
+                    type="file"
+                    className="sr-only"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      setPreview(f ? URL.createObjectURL(f) : null);
+                      setWalletPreview(null);
+                      setSuggestion(null);
+                      if (f) prepare("tidy");
+                    }}
+                  />
+                </label>
+                {aiEnabled && (
+                  <button type="button" className="pill-btn ghost" disabled={busy || !preview} onClick={() => prepare("ai")}>
+                    {busy ? "Adecuando…" : "Adecuar"}
+                  </button>
+                )}
+              </div>
             </div>
-            <span className="hint-line">PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.</span>
-            {aiEnabled && (
-              <button type="button" className="pill-btn ghost small" disabled={busy || !preview} onClick={() => prepare("ai")}>
-                {busy ? "Adecuando…" : "Adecuar mi logo"}
-              </button>
-            )}
           </div>
 
           {suggestion?.error && <p role="alert">{suggestion.error}</p>}
@@ -225,70 +261,104 @@ export function CardDesigner({
               <output>{logoScale} %</output>
             </span>
           </label>
-        </section>
+        </Panel>
 
-        <section className="cfg-sec" aria-labelledby="h-color">
-          <h2 id="h-color">Colores</h2>
-          <label className="row">
-            <span className="f-label">Fondo del pase</span>
-            <span className="color-pill">
-              <input name="color" type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Elegir el color del fondo" />
-              <code>{color.toUpperCase()}</code>
+        <Panel
+          title="Colores"
+          summary={
+            <>
+              <i className="dot" style={{ background: color }} aria-hidden="true" />
+              {color.toUpperCase()}
+            </>
+          }
+        >
+          <input type="hidden" name="color" value={color} />
+          <div className="color-top">
+            <span className="color-big" style={{ background: color }} aria-hidden="true">
+              <b style={{ color: brand.textColor }}>Aa</b>
             </span>
-          </label>
+            <label className="hex">
+              <span className="f-label">Fondo del pase</span>
+              <input
+                value={hexDraft ?? color.toUpperCase()}
+                onChange={(e) => {
+                  const v = e.target.value.trim();
+                  setHexDraft(v);
+                  const h = (v.startsWith("#") ? v : `#${v}`).toLowerCase();
+                  if (HEX.test(h)) setColor(h);
+                }}
+                onBlur={() => setHexDraft(null)}
+                maxLength={7}
+                spellCheck={false}
+                autoComplete="off"
+                aria-label="Código del color (por ejemplo #C8102E)"
+              />
+            </label>
+          </div>
           <div className="swatches" role="group" aria-label="Colores sugeridos">
-            {SWATCHES.map((c) => (
+            {PALETTE.map((c) => (
               <button key={c.hex} type="button" className="swatch" style={{ background: c.hex }} aria-label={c.name} title={c.name} aria-pressed={color.toLowerCase() === c.hex} onClick={() => setColor(c.hex)} />
             ))}
+            <label className={`swatch custom${PALETTE.some((c) => c.hex === color.toLowerCase()) ? "" : " on"}`} title="Otro color">
+              <span className="sr-only">Elegir otro color</span>
+              <input type="color" value={color} onChange={(e) => setColor(e.target.value)} />
+            </label>
           </div>
-          <div className="row">
-            <span className="f-label">Texto y etiquetas</span>
-            <span className="color-pill static">
-              <i style={{ background: brand.textColor }} aria-hidden="true" />
-              <code>Automático</code>
-            </span>
-          </div>
-          <span className="hint-line">El texto pasa a blanco o negro solo, para que siempre se lea.</span>
-        </section>
+          <span className="hint-line">El texto de la tarjeta cambia a blanco o negro solo, para que siempre se lea.</span>
+        </Panel>
 
-        <section className="cfg-sec" aria-labelledby="h-premio">
-          <h2 id="h-premio">Premio y visitas</h2>
+        <Panel title="Sellos" summary={stampOf(stamp).name}>
+          <input type="hidden" name="stamp" value={stamp} />
+          <div className="stamps" role="group" aria-label="Sello de las casillas">
+            {STAMP_LIST.map((s) => (
+              <button key={s.id} type="button" className="stamp-opt" style={{ background: color }} aria-pressed={stamp === s.id} aria-label={s.name} title={s.name} onClick={() => setStamp(s.id)}>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="50" fill={brand.textColor} />
+                  <path d={s.path} fill={color} fillRule="evenodd" transform={s.size === 1 ? undefined : `translate(50 50) scale(${s.size}) translate(-50 -50)`} />
+                </svg>
+              </button>
+            ))}
+          </div>
+          <span className="hint-line">Es el dibujo de cada visita ya sellada. Se ve igual en la tarjeta web y en Apple Wallet.</span>
+        </Panel>
+
+        <Panel title="Premio y visitas" summary={`${required} visitas · ${reward.trim() || "sin premio"}`}>
           <label className="f">
             <span className="f-label">Premio</span>
             <input name="rewardName" value={reward} onChange={(e) => setReward(e.target.value)} placeholder="Ej. Café gratis" required maxLength={80} />
           </label>
-          {stampsLocked ? (
-            <p className="note-box">
-              Visitas para el premio: <strong>{program?.stampsRequired}</strong>. Ya hay sellos registrados, así que no se puede cambiar. Para otro número, archiva esta tarjeta y crea una nueva.
-            </p>
-          ) : (
-            <div className="f">
-              <span className="f-label" id="l-visitas">
-                Visitas para el premio
-              </span>
-              <div className="stepper" role="group" aria-labelledby="l-visitas">
-                <button type="button" aria-label="Una visita menos" disabled={required <= MIN_STAMPS} onClick={() => bump(-1)}>
-                  −
-                </button>
-                <input name="stampsRequired" type="number" inputMode="numeric" min={MIN_STAMPS} max={MAX_STAMPS} value={stamps} onChange={(e) => setStamps(e.target.value)} required aria-label="Visitas para el premio" />
-                <button type="button" aria-label="Una visita más" disabled={required >= MAX_STAMPS} onClick={() => bump(1)}>
-                  +
-                </button>
+          <div className="pair">
+            {stampsLocked ? (
+              <p className="note-box">
+                Visitas para el premio: <strong>{program?.stampsRequired}</strong>. Ya hay sellos registrados, así que no se puede cambiar. Para otro número, archiva esta tarjeta y crea una nueva.
+              </p>
+            ) : (
+              <div className="f">
+                <span className="f-label" id="l-visitas">
+                  Visitas
+                </span>
+                <div className="stepper" role="group" aria-labelledby="l-visitas">
+                  <button type="button" aria-label="Una visita menos" disabled={required <= MIN_STAMPS} onClick={() => bump(-1)}>
+                    −
+                  </button>
+                  <input name="stampsRequired" type="number" inputMode="numeric" min={MIN_STAMPS} max={MAX_STAMPS} value={stamps} onChange={(e) => setStamps(e.target.value)} required aria-label="Visitas para el premio" />
+                  <button type="button" aria-label="Una visita más" disabled={required >= MAX_STAMPS} onClick={() => bump(1)}>
+                    +
+                  </button>
+                </div>
               </div>
-              <span className="hint-line">Entre {MIN_STAMPS} y {MAX_STAMPS}. La última casilla es el premio.</span>
-            </div>
-          )}
-          <div className="f">
-            <label className="f-label" htmlFor="f-cooldown">
-              Minutos entre visitas del mismo cliente
+            )}
+            <label className="f">
+              <span className="f-label">Espera (min)</span>
+              <input id="f-cooldown" name="cooldownMinutes" type="number" min={0} max={1440} value={cooldown} onChange={(e) => setCooldown(e.target.value)} required />
             </label>
-            <input id="f-cooldown" name="cooldownMinutes" type="number" min={0} max={1440} value={cooldown} onChange={(e) => setCooldown(e.target.value)} required />
-            <span className="hint-line">Evita que un cliente se selle dos veces seguidas. 0 = sin límite.</span>
           </div>
-        </section>
+          <span className="hint-line">
+            Entre {MIN_STAMPS} y {MAX_STAMPS} visitas; la última casilla es el premio. «Espera» son los minutos entre dos sellos del mismo cliente (0 = sin límite).
+          </span>
+        </Panel>
 
-        <section className="cfg-sec" aria-labelledby="h-share">
-          <h2 id="h-share">Compartir</h2>
+        <Panel title="Compartir" summary="Enlace de registro">
           <span className="hint-line first">Ponlo en tu mostrador o mándalo por WhatsApp. Ahí tus clientes se registran y guardan su tarjeta.</span>
           <div className="link-row">
             <code>{publicUrl}</code>
@@ -297,7 +367,7 @@ export function CardDesigner({
               {copied ? "Copiado" : "Copiar"}
             </button>
           </div>
-        </section>
+        </Panel>
 
         <div className="save-bar">
           <div className="save-msg" aria-live="polite">

@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { GIFT_PATH, STAR_PATH } from "@/lib/card-art";
+import { GIFT_PATH } from "@/lib/card-art";
 import { CARD_TEXT, MAX_STAMPS, MIN_STAMPS, rowSizes, tileState } from "@/lib/card-layout";
+import { stampOf } from "@/lib/stamps";
 import { cardFont } from "./card-font";
 import { FitText } from "./fit-text";
 
@@ -32,6 +33,7 @@ function Icon({ path, size, box = 100 }: { path: string; size: number; box?: num
 export function StampCard({
   brand,
   businessName,
+  stamp,
   customerName,
   balance,
   required,
@@ -40,6 +42,7 @@ export function StampCard({
 }: {
   brand: CardBrand;
   businessName: string;
+  stamp?: string; // sello de las casillas llenas (lib/stamps.ts)
   customerName: string;
   balance: number;
   required: number;
@@ -60,6 +63,7 @@ export function StampCard({
     "--logo-scale": (brand.logoScale ?? 100) / 100,
   } as CSSProperties;
 
+  const mark = stampOf(stamp);
   let index = 0;
   return (
     <div className={`lc-wrap ${cardFont.variable}`}>
@@ -92,7 +96,7 @@ export function StampCard({
                   const state = tileState(i, required, visits);
                   return (
                     <span key={i} className={`lc-tile ${state}`} style={{ width: `calc(var(--u) * ${tile})`, height: `calc(var(--u) * ${tile})` }}>
-                      {state === "lleno" && <Icon path={STAR_PATH} size={Math.round(tile * 0.6)} />}
+                      {state === "lleno" && <Icon path={mark.path} size={Math.round(tile * mark.size)} />}
                       {(state === "premio-pendiente" || state === "premio-disponible") && <Icon path={GIFT_PATH} size={Math.round(tile * 0.6)} />}
                     </span>
                   );

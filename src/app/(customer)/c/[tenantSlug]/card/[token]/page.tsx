@@ -37,6 +37,7 @@ export default async function CardPage({ params }: { params: Promise<{ tenantSlu
         <CardView
           brand={{ color: brand.color, textColor: brand.textColor, logoSrc, logoScale: brand.logoScale }}
           businessName={tenant.name}
+          stamp={program.rules.stamp}
           customerName={card.customerName}
           balance={balance}
           required={required}

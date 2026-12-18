@@ -1,5 +1,6 @@
 import { STRIP_PIECES } from "@/lib/card-art";
 import { rowSizes, tileState } from "@/lib/card-layout";
+import { DEFAULT_STAMP, stampOf } from "@/lib/stamps";
 
 // Dibujo del strip de Apple Wallet: 375 x 144 pt, a 1125 x 432 (@3x). Fondo transparente (hereda el backgroundColor del
 // pase), sin texto: solo casillas e iconos vectoriales. Modulo puro: lo usan el servidor (PNG del pase) y la vista previa
@@ -25,13 +26,13 @@ export function stampSize(rows: number[]): number {
   return Math.min(byWidth, cap);
 }
 
-/** SVG del strip para `n` casillas y `v` visitas. `fg` = color del texto del pase (#RRGGBB). */
-export function stripSvg(n: number, v: number, fg: string): string {
+/** SVG del strip para `n` casillas y `v` visitas. `fg` = color del texto del pase (#RRGGBB). `stamp` = el sello de las casillas llenas. */
+export function stripSvg(n: number, v: number, fg: string, stamp: string = DEFAULT_STAMP): string {
   const rows = rowSizes(n);
   const visits = Math.max(0, Math.min(v, n));
   const D = stampSize(rows);
   const scale = D / BASE;
-  const defs = Object.entries(STRIP_PIECES)
+  const defs = Object.entries({ ...STRIP_PIECES, lleno: stampOf(stamp).strip })
     .map(([id, markup]) => `<g id="${id}">${markup.replaceAll("{{fg}}", fg)}</g>`)
     .join("");
   const blockH = rows.length * D + (rows.length - 1) * GAP;

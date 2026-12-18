@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { withTenant } from "@/lib/db/tenant-context";
 import { env } from "@/lib/env";
+import { DEFAULT_STAMP } from "@/lib/stamps";
 import { logger } from "@/lib/logger";
 import { verifyWalletAuthToken, walletAuthToken } from "@/lib/security/qr-signing";
 import { cards } from "@/modules/customers/schema";
@@ -26,6 +27,7 @@ export type PassData = {
   required: number;
   rewardName: string;
   rewardReady: boolean;
+  stamp?: string; // sello de las casillas llenas (lib/stamps.ts)
   walletCode: string;
   // Marca del negocio
   brandColor: string;
@@ -55,6 +57,7 @@ export async function getPassData(tenantId: string, cardId: string): Promise<Pas
     getLogo(tenantId),
   ]);
   if (!card || !tenant) throw new Error("Tarjeta no encontrada");
+  const program = await getProgram(tenantId, card.programId);
   return {
     tenantName: tenant.name,
     programId: card.programId,
@@ -65,6 +68,7 @@ export async function getPassData(tenantId: string, cardId: string): Promise<Pas
     required: summary.required,
     rewardName: summary.rewardName,
     rewardReady: summary.rewardReady,
+    stamp: program?.rules.stamp ?? DEFAULT_STAMP,
     walletCode: issueWalletCode(tenantId, cardId),
     brandColor: brand.color,
     textColor: brand.textColor,

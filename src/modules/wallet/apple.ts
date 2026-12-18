@@ -9,7 +9,7 @@ import type { PassData } from "./service";
 /** Genera y firma el .pkpass de una tarjeta. `authToken` y `webServiceUrl` habilitan las actualizaciones. */
 export async function buildPkpass(cfg: AppleConfig, d: PassData, opts: { authToken: string; webServiceUrl: string }): Promise<Buffer> {
   const pass = new PKPass(
-    await appleImages(d.logoPng, d.brandColor, { required: d.required, balance: d.balance, textColor: d.textColor }, d.logoScale),
+    await appleImages(d.logoPng, d.brandColor, { required: d.required, balance: d.balance, textColor: d.textColor, stamp: d.stamp }, d.logoScale),
     {
       wwdr: cfg.wwdr,
       signerCert: cfg.signerCert,

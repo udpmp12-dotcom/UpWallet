@@ -16,6 +16,7 @@ export async function createProgram(tenantId: string, input: CreateProgramInput)
     stampsRequired: input.stampsRequired,
     rewardName: input.rewardName,
     cooldownMinutes: input.cooldownMinutes,
+    stamp: input.stamp,
   });
   // `rules` ya incluye los valores por defecto (p. ej. cooldownMinutes)
   const [row] = await withTenant(tenantId, (tx) =>
@@ -82,6 +83,7 @@ export async function updateProgram(
     stampsRequired: nextRequired,
     rewardName: input.rewardName,
     cooldownMinutes: input.cooldownMinutes,
+    stamp: input.stamp ?? program.rules.stamp,
   });
   // updatedAt: los pases de Wallet ya guardados deben enterarse de que la tarjeta cambio (ver auth_wallet_updates)
   await withTenant(tenantId, (tx) =>

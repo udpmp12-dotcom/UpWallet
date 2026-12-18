@@ -9,9 +9,9 @@ export { stripSvg };
 const SIZES: [string, number][] = [["strip.png", 375], ["strip@2x.png", 750], ["strip@3x.png", 1125]];
 
 /** Archivos strip.png, strip@2x.png y strip@3x.png, o null si el programa no cabe en la cuadricula (mas de 12 casillas). */
-export async function stripImages(n: number, v: number, fg: string): Promise<Record<string, Buffer> | null> {
+export async function stripImages(n: number, v: number, fg: string, stamp?: string): Promise<Record<string, Buffer> | null> {
   if (!Number.isInteger(n) || n < MIN_STAMPS || n > MAX_STAMPS) return null;
-  const base = await sharp(Buffer.from(stripSvg(n, v, fg))).png().toBuffer();
+  const base = await sharp(Buffer.from(stripSvg(n, v, fg, stamp))).png().toBuffer();
   const files: Record<string, Buffer> = {};
   for (const [name, width] of SIZES) {
     files[name] = width === W ? base : await sharp(base).resize(width, Math.round((H * width) / W)).png().toBuffer();
