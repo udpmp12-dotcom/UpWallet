@@ -3,6 +3,7 @@ import { useActionState, useEffect, useRef, useState, useTransition, type ReactN
 import { ApplePassPreview } from "@/components/customer/apple-pass-preview";
 import { SampleQr } from "@/components/customer/sample-qr";
 import { CardView } from "@/components/customer/stamp-card";
+import { LogoProgress } from "@/components/dashboard/logo-progress";
 import { Icon } from "@/components/ui/icon";
 import { MAX_STAMPS, MIN_STAMPS } from "@/lib/card-layout";
 import type { QrMatrix } from "@/lib/qr-matrix";
@@ -100,6 +101,7 @@ export function CardDesigner({
   const [walletPreview, setWalletPreview] = useState<string | null>(null); // el mismo logo ya limpiado como lo recibe Apple Wallet
   const [suggestion, setSuggestion] = useState<PrepareLogoState | null>(null); // propuesta de la IA, pendiente de que el dueno elija
   const [busy, startBusy] = useTransition();
+  const [aiBusy, setAiBusy] = useState(false); // "Adecuar" en curso (tarda 20 a 40 s): muestra el indicador de progreso
   const fileInput = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<"apple" | "web">("apple");
   const [copied, setCopied] = useState(false);
@@ -123,10 +125,21 @@ export function CardDesigner({
     const fd = new FormData();
     fd.set("logo", f);
     fd.set("mode", mode);
+    fd.set("color", color); // n8n ajusta el contraste del logo al color de la tarjeta
+    if (mode === "ai") {
+      setSuggestion(null); // que no se quede la propuesta anterior mientras se prepara la nueva
+      setAiBusy(true);
+    }
     startBusy(async () => {
-      const r = await prepareLogoAction(fd);
-      if (mode === "ai") setSuggestion(r);
-      else if (r.png) setWalletPreview(r.png);
+      try {
+        const r = await prepareLogoAction(fd);
+        if (mode === "ai") setSuggestion(r);
+        else if (r.png) setWalletPreview(r.png);
+      } catch {
+        if (mode === "ai") setSuggestion({ error: "No pudimos adecuar el logo. Revisa tu conexión e inténtalo de nuevo" });
+      } finally {
+        if (mode === "ai") setAiBusy(false);
+      }
     });
   }
 
@@ -256,7 +269,7 @@ export function CardDesigner({
                 </label>
                 {aiEnabled && (
                   <button type="button" className="pill-btn ghost" disabled={busy || !preview} onClick={() => prepare("ai")}>
-                    {busy ? "Adecuando…" : "Adecuar"}
+                    {aiBusy ? "Adecuando…" : "Adecuar"}
                   </button>
                 )}
               </div>
@@ -264,6 +277,7 @@ export function CardDesigner({
             <span className="hint-line">{walletBrand.logoSrc ? "" : "Obligatorio. "}PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.</span>
           </div>
 
+          {aiBusy && <LogoProgress />}
           {suggestion?.error && <p role="alert">{suggestion.error}</p>}
           {suggestion?.png && (
             <div className="logo-compare" role="group" aria-label="Tu logo y la versión adecuada">

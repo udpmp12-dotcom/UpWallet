@@ -7,7 +7,11 @@ import { qrMatrix } from "@/lib/qr-matrix";
 import { archiveProgramAction } from "@/modules/programs/actions";
 import { listPrograms } from "@/modules/programs/service";
 import { getBrand, getTenant } from "@/modules/tenants/service";
+import { logoN8nAvailable } from "@/modules/wallet/logo-n8n";
 import { programHasMovements } from "@/modules/transactions/service";
+
+// "Adecuar" espera al workflow de n8n (modelo de imagen): la server action necesita mas de los 10-15 s por defecto
+export const maxDuration = 120;
 
 type Search = { p?: string; nueva?: string; creada?: string };
 
@@ -74,7 +78,7 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
         initialColor={brand.color}
         initialLogoScale={brand.logoScale}
         logoSrc={logoSrc}
-        aiEnabled={Boolean(env.OPENAI_API_KEY)}
+        aiEnabled={logoN8nAvailable()}
         publicUrl={publicUrl}
         shareQr={qrMatrix(publicUrl)}
       />

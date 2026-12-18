@@ -25,9 +25,9 @@ const schema = z.object({
   // Correo (Resend): recuperacion de contrasena. Sin configurar, el enlace solo se registra en el log (desarrollo).
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().optional(), // ej. "UpWallet <no-reply@upwallet.com.mx>"; el dominio debe estar verificado en Resend
-  // "Adecuar mi logo": un modelo de OpenAI lee el logo y dice donde esta cada pieza. Sin llave el boton se oculta.
-  OPENAI_API_KEY: z.string().optional(),
-  OPENAI_LOGO_MODEL: z.string().default("gpt-4o"),
+  // "Adecuar mi logo": un workflow de n8n redibuja el logo (horizontal, transparente, con contraste). Todo o nada; sin configurar el boton se oculta.
+  N8N_LOGO_WEBHOOK_URL: optionalUrl, // URL de produccion del webhook (.../webhook/upwallet-logo)
+  N8N_WEBHOOK_SECRET: z.string().optional(), // se manda en la cabecera X-Upwallet-Secret
   // Wallet: cada grupo es todo o nada (ver GROUPS abajo)
   GOOGLE_WALLET_ISSUER_ID: z.string().optional(),
   GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: z.string().optional(),

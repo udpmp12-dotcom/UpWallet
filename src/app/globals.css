@@ -2514,3 +2514,68 @@ form > p + button {
   align-items: center;
   gap: 12px;
 }
+
+/* Aviso de espera de "Adecuar" (el modelo de imagen tarda 20 a 40 s) */
+.logo-progress {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+}
+.logo-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.logo-progress-step {
+  flex: 1;
+}
+.logo-progress-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.logo-spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: logo-spin 0.8s linear infinite;
+}
+.logo-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.logo-progress-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: currentColor;
+  /* Llega al 92 % en ~45 s y se queda ahi: nunca promete "100 %" antes de tiempo */
+  animation: logo-fill 45s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+@keyframes logo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes logo-fill {
+  to {
+    width: 92%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.6;
+  }
+}
