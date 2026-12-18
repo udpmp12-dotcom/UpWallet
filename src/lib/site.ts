@@ -7,5 +7,9 @@ export const SITE = {
   // Telefono publico de contacto: texto para mostrar y numero para el enlace tel:
   phone: "+52 625 145 6689",
   phoneHref: "+526251456689",
+  // Responsable legal y domicilio (el aviso de privacidad debe nombrarlos)
+  owner: "Raul Omar Mendoza Lopez",
+  ownerRole: "CEO",
+  address: "Calle Villa San Nicolas 10642, C.P. 31512",
   updated: "18 de diciembre de 2026",
 } as const;

@@ -30,6 +30,9 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
+        UpWallet es operado por <strong>{SITE.owner}</strong> ({SITE.ownerRole}), con domicilio en {SITE.address}.
+      </p>
+      <p>
         Contacto para cualquier tema de privacidad: {mail} o al teléfono <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>.
       </p>
 
