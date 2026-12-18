@@ -10,7 +10,7 @@ import { tidyLogo } from "@/modules/wallet/logo-clean";
 import { refreshBrandInWallets } from "@/modules/wallet/service";
 import { HEX_COLOR, isLogoScale } from "./brand";
 import { normalizeLogo } from "./logo";
-import { deleteLogo, saveLogo, setBrandColor, setLogoScale } from "./service";
+import { saveLogo, setBrandColor, setLogoScale } from "./service";
 
 export type BrandState = { error?: string; saved?: boolean };
 
@@ -40,13 +40,6 @@ export async function saveBrandAction(_prev: BrandState, formData: FormData): Pr
   revalidatePath("/dashboard/cards");
   after(() => refreshBrandInWallets(tenantId)); // los pases ya guardados toman la marca nueva
   return { saved: true };
-}
-
-export async function removeLogoAction(): Promise<void> {
-  const { tenantId } = await requireRole("owner");
-  await deleteLogo(tenantId);
-  revalidatePath("/dashboard/cards");
-  after(() => refreshBrandInWallets(tenantId));
 }
 
 export type PrepareLogoState = { error?: string; png?: string; note?: string; adapted?: boolean };

@@ -1,9 +1,19 @@
 "use server";
 import { redirect } from "next/navigation";
+import { requireRole } from "@/lib/auth/permissions";
 import { saveBrandAction } from "@/modules/tenants/branding-actions";
+import { getBrand } from "@/modules/tenants/service";
 import { createProgramAction, updateProgramAction } from "./actions";
 
 export type CardState = { error?: string; saved?: boolean };
+
+/** El logo es obligatorio: debe venir uno en el formulario o el negocio ya tenerlo guardado. null = todo bien. */
+async function logoMissing(formData: FormData): Promise<string | null> {
+  const { tenantId } = await requireRole("owner"); // quien no es dueno va a /login antes que cualquier otro error
+  const file = formData.get("logo");
+  if (file instanceof File && file.size > 0) return null;
+  return (await getBrand(tenantId)).logoVersion ? null : "Sube tu logo para guardar la tarjeta";
+}
 
 /**
  * La pantalla "Tarjetas" guarda programa y marca (logo + color) con un solo boton. Cada parte valida y autoriza por su
@@ -11,6 +21,8 @@ export type CardState = { error?: string; saved?: boolean };
  * de captura y el logo es lo que mas falla; si el logo falla, el programa ya quedo guardado y el mensaje lo dice.
  */
 export async function createCardAction(_prev: CardState, formData: FormData): Promise<CardState> {
+  const noLogo = await logoMissing(formData);
+  if (noLogo) return { error: noLogo };
   const program = await createProgramAction({}, formData);
   if (program.error || !program.id) return { error: program.error ?? "No se pudo crear la tarjeta" };
 
@@ -20,6 +32,8 @@ export async function createCardAction(_prev: CardState, formData: FormData): Pr
 }
 
 export async function updateCardAction(programId: string, _prev: CardState, formData: FormData): Promise<CardState> {
+  const noLogo = await logoMissing(formData);
+  if (noLogo) return { error: noLogo };
   const program = await updateProgramAction(programId, {}, formData);
   if (program.error) return { error: program.error };
 

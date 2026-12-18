@@ -178,7 +178,7 @@ export function CardDesigner({
           if (el === e.currentTarget.querySelector(":invalid")) el.closest("details")?.setAttribute("open", "");
         }}
       >
-        <Panel title="Identidad" summary={name.trim() || "Sin nombre"} open>
+        <Panel title="Identidad" summary={`${name.trim() || "Sin nombre"}${walletBrand.logoSrc ? "" : " · falta el logo"}`} open>
           <label className="f">
             <span className="f-label">Nombre de la tarjeta</span>
             <input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Tarjeta café" required maxLength={80} />
@@ -190,10 +190,10 @@ export function CardDesigner({
             <div className="logo-pick" role="group" aria-labelledby="l-logo">
               <span className="logo-thumb" style={{ background: color }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {walletBrand.logoSrc ? <img src={walletBrand.logoSrc} alt="Tu logo" /> : <small style={{ color: brand.textColor }}>Sin logo</small>}
+                {walletBrand.logoSrc ? <img src={walletBrand.logoSrc} alt="Tu logo" /> : <small className="need" style={{ color: brand.textColor }}>Obligatorio</small>}
               </span>
               <div className="logo-btns">
-                <label className="pill-btn" title="PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.">
+                <label className="pill-btn">
                   <Icon name="upload" size={16} />
                   {walletBrand.logoSrc ? "Cambiar" : "Subir logo"}
                   <input
@@ -202,7 +202,10 @@ export function CardDesigner({
                     type="file"
                     className="sr-only"
                     accept="image/png,image/jpeg,image/webp"
+                    required={!walletBrand.logoSrc}
+                    onInvalid={(e) => e.currentTarget.setCustomValidity("Sube tu logo para guardar la tarjeta")}
                     onChange={(e) => {
+                      e.currentTarget.setCustomValidity("");
                       const f = e.target.files?.[0];
                       setPreview(f ? URL.createObjectURL(f) : null);
                       setWalletPreview(null);
@@ -218,6 +221,7 @@ export function CardDesigner({
                 )}
               </div>
             </div>
+            <span className="hint-line">{walletBrand.logoSrc ? "" : "Obligatorio. "}PNG, JPG o WEBP. Se ve mejor horizontal y sin fondo.</span>
           </div>
 
           {suggestion?.error && <p role="alert">{suggestion.error}</p>}

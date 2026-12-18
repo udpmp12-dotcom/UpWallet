@@ -6,7 +6,7 @@ import { archiveProgramAction, createProgramAction, updateProgramAction } from "
 import { archiveProgram, createProgram, getActiveProgram, getProgram, listPrograms, updateProgram } from "@/modules/programs/service";
 import { claimCard } from "@/modules/customers/service";
 import { createCardAction, updateCardAction } from "@/modules/programs/card-actions";
-import { removeLogoAction, saveBrandAction } from "@/modules/tenants/branding-actions";
+import { saveBrandAction } from "@/modules/tenants/branding-actions";
 import { deleteLogo, getBrand, getLogo, saveLogo, setBrandColor, setLogoScale } from "@/modules/tenants/service";
 import { addStamp } from "@/modules/transactions/service";
 import { adminSql, makeCard, makeStaff, makeTenant, makeTenantWithProgram, nextPhone } from "../helpers/db";
@@ -51,7 +51,7 @@ describe("marca del negocio (servicio)", () => {
   });
 });
 
-describe("saveBrandAction / removeLogoAction", () => {
+describe("saveBrandAction", () => {
   it("el dueno guarda color y logo de una vez", async () => {
     setClientIp("10.8.0.1");
     const t = await makeTenant();
@@ -101,7 +101,6 @@ describe("saveBrandAction / removeLogoAction", () => {
     const s = await makeStaff(t.tenantId);
     await asStaff(t.tenantId, s.staffId);
     expect(await redirectOf(() => saveBrandAction({}, form({ color: "#f4c430" })))).toBe("/login");
-    expect(await redirectOf(() => removeLogoAction())).toBe("/login");
     expect((await getBrand(t.tenantId)).color).toBe("#000000");
   });
   it("el negocio sale de la sesion: un tenantId en el formulario se ignora", async () => {
@@ -111,13 +110,6 @@ describe("saveBrandAction / removeLogoAction", () => {
     await saveBrandAction({}, form({ color: "#aa0000", tenantId: b.tenantId }));
     expect((await getBrand(a.tenantId)).color).toBe("#aa0000");
     expect((await getBrand(b.tenantId)).color).toBe("#000000");
-  });
-  it("quitar el logo", async () => {
-    const t = await makeTenant();
-    await saveLogo(t.tenantId, await png());
-    await asOwner(t);
-    await removeLogoAction();
-    expect(await getLogo(t.tenantId)).toBeNull();
   });
 });
 
@@ -257,8 +249,23 @@ describe("pantalla Tarjetas: programa + marca con un solo boton", () => {
     expect(p).toMatchObject({ name: "Sushi", rules: { stampsRequired: 4, rewardName: "Rollo gratis" } });
     expect(await getBrand(t.tenantId)).toMatchObject({ color: "#112233", logoVersion: expect.any(Number) });
   });
+  it("el logo es obligatorio: sin logo en el formulario ni guardado, no se crea ni se edita nada", async () => {
+    const t = await makeTenantWithProgram();
+    await asOwner(t);
+    const before = (await listPrograms(t.tenantId)).length;
+    const r = await createCardAction({}, form({ name: "Sushi", stampsRequired: "4", rewardName: "Premio", color: "#112233" }));
+    expect(r.error).toBe("Sube tu logo para guardar la tarjeta");
+    expect(await listPrograms(t.tenantId)).toHaveLength(before);
+    const u = await updateCardAction(t.programId, {}, form({ name: "Nueva", rewardName: "Otro", cooldownMinutes: "0", color: "#abcdef", logo: file(Buffer.alloc(0), "") }));
+    expect(u.error).toBe("Sube tu logo para guardar la tarjeta");
+    expect((await getProgram(t.tenantId, t.programId))!.name).toBe("Tarjeta");
+    // con un logo ya guardado alcanza con no elegir otro
+    await saveLogo(t.tenantId, await png());
+    expect(await updateCardAction(t.programId, {}, form({ name: "Nueva", rewardName: "Otro", cooldownMinutes: "0", color: "#abcdef", logo: file(Buffer.alloc(0), "") }))).toEqual({ saved: true });
+  });
   it("editar: guarda ambas partes y devuelve saved", async () => {
     const t = await makeTenantWithProgram();
+    await saveLogo(t.tenantId, await png());
     await asOwner(t);
     expect(await updateCardAction(t.programId, {}, form({ name: "Nueva", rewardName: "Otro", cooldownMinutes: "0", color: "#abcdef" }))).toEqual({ saved: true });
     expect(await getProgram(t.tenantId, t.programId)).toMatchObject({ name: "Nueva" });
@@ -266,6 +273,7 @@ describe("pantalla Tarjetas: programa + marca con un solo boton", () => {
   });
   it("si falla el programa no se toca la marca; si falla el logo, el mensaje dice que el programa si se guardo", async () => {
     const t = await makeTenantWithProgram();
+    await saveLogo(t.tenantId, await png());
     await asOwner(t);
     const before = (await getBrand(t.tenantId)).color;
     expect((await updateCardAction(t.programId, {}, form({ name: "x", rewardName: "Premio", cooldownMinutes: "5", color: "#abcdef" }))).error).toBeTruthy();

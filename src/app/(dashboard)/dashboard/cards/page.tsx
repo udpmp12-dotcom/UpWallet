@@ -5,7 +5,6 @@ import { requireRole } from "@/lib/auth/permissions";
 import { env } from "@/lib/env";
 import { archiveProgramAction } from "@/modules/programs/actions";
 import { listPrograms } from "@/modules/programs/service";
-import { removeLogoAction } from "@/modules/tenants/branding-actions";
 import { getBrand, getTenant } from "@/modules/tenants/service";
 import { programHasMovements } from "@/modules/transactions/service";
 
@@ -78,24 +77,15 @@ export default async function CardsPage({ searchParams }: { searchParams: Promis
         publicUrl={publicUrl}
       />
 
-      {(logoSrc || selected?.status === "active") && (
+      {selected?.status === "active" && (
         <details className="more-options">
           <summary>Más opciones</summary>
           <div className="actions-row">
-            {logoSrc && (
-              <form action={removeLogoAction}>
-                <button type="submit" className="secondary">
-                  Quitar logo
-                </button>
-              </form>
-            )}
-            {selected?.status === "active" && (
-              <form action={archiveProgramAction.bind(null, selected.id)}>
-                <button type="submit" className="secondary">
-                  Archivar esta tarjeta
-                </button>
-              </form>
-            )}
+            <form action={archiveProgramAction.bind(null, selected.id)}>
+              <button type="submit" className="secondary">
+                Archivar esta tarjeta
+              </button>
+            </form>
           </div>
           <p className="muted hint">Archivar una tarjeta no borra los sellos de nadie.</p>
         </details>
