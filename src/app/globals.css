@@ -1894,21 +1894,18 @@ form > p + button {
 .scan button.linklike:hover:not(:disabled) {
   color: #333;
 }
-.scan .toggle,
-.auth .toggle {
+.scan .toggle {
   gap: 2px;
   padding: 2px;
   background: transparent;
   border: 1px solid #d4d4d4;
   border-radius: 10px;
 }
-.scan .toggle a,
-.auth .toggle a {
+.scan .toggle a {
   border-radius: 8px;
   color: #333;
 }
-.scan .toggle a[aria-current="true"],
-.auth .toggle a[aria-current="true"] {
+.scan .toggle a[aria-current="true"] {
   background: #111;
   color: #fff;
   box-shadow: none;

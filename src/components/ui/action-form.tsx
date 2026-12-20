@@ -18,10 +18,12 @@ export function ActionForm({
   action,
   fields,
   submit,
+  belowFields,
 }: {
   action: (prev: State, formData: FormData) => Promise<State>;
   fields: Field[];
   submit: string;
+  belowFields?: ReactNode; // enlace auxiliar entre los campos y el boton (ej. "¿Olvidaste tu contraseña?")
 }) {
   // React 19 vacia el formulario tras cada envio; se conservan los campos no secretos
   const [kept, setKept] = useState<Record<string, string>>({});
@@ -59,6 +61,7 @@ export function ActionForm({
           </label>
         ),
       )}
+      {belowFields && <div className="form-aux">{belowFields}</div>}
       {state.error && <p role="alert">{state.error}</p>}
       <button type="submit" className="primary wide" disabled={pending}>
         {pending ? "Un momento…" : submit}

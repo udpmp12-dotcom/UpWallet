@@ -29,10 +29,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             { name: "email", label: "Email", type: "email", autoComplete: "email" },
             { name: "password", label: "Contraseña", type: "password", autoComplete: "current-password" },
           ]}
+          belowFields={<Link href="/olvide">¿Olvidaste tu contraseña?</Link>}
         />
-        <p className="muted">
-          <Link href="/olvide">¿Olvidaste tu contraseña?</Link>
-        </p>
       </section>
       <p className="auth-foot">
         ¿Aún no tienes cuenta? <Link href="/signup">Crear cuenta</Link>

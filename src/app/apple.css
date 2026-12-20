@@ -323,7 +323,7 @@
 /* ---------- Acceso y registro ---------- */
 .auth main {
   max-width: 440px;
-  padding-top: 56px;
+  padding-top: 40px;
 }
 .auth .panel.auth-card {
   padding: 36px 32px 32px;
@@ -338,29 +338,70 @@
 .auth-card > p {
   color: var(--slate);
 }
+.auth-card a,
+.auth-foot a {
+  text-decoration: none;
+}
+.auth-card a:hover,
+.auth-foot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-foot {
+  color: var(--slate);
+}
+.auth-foot a {
+  font-weight: 600;
+}
+
+/* Selector "Soy dueño / Soy empleado": pista gris, pastilla blanca para la opcion activa (texto siempre oscuro) */
 .auth .toggle {
   display: flex;
   width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9999px;
+  background: #e8e8ed;
 }
 .auth .toggle a {
   flex: 1;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 12px;
   border-radius: 9999px;
-  color: var(--ink);
+  color: var(--slate);
   font-size: 0.9375rem;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.auth .toggle a:hover:not([aria-current="true"]) {
+  color: var(--ink);
 }
 .auth .toggle a[aria-current="true"] {
   background: #fff;
-  box-shadow: 0 0 0 1px var(--ctl);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+  color: var(--ink);
   font-weight: 600;
 }
-.auth-foot {
-  color: var(--slate);
+.auth .toggle a:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 4px rgb(0 113 227 / 0.22);
+}
+
+/* Enlace auxiliar entre los campos y el boton (ej. "¿Olvidaste tu contraseña?") */
+.form-aux {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 20px;
+  font-size: 0.875rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth .toggle a {
+    transition: none;
+  }
 }
 
 /* ======================================================================
