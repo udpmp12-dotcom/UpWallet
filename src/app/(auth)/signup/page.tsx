@@ -12,12 +12,22 @@ export default function SignupPage() {
           action={signupAction}
           submit="Crear negocio"
           fields={[
-            { name: "tenantName", label: "Nombre del negocio" },
-            { name: "slug", label: "Identificador (ej. mi-cafe)" },
+            { name: "tenantName", label: "Nombre del negocio", autoComplete: "organization" },
+            {
+              name: "slug",
+              label: "Identificador",
+              placeholder: "mi-cafe",
+              hint: "Será parte de tu enlace: upwallet.com.mx/c/mi-cafe. Solo minúsculas, números y guiones (3 a 40 caracteres).",
+            },
             { name: "ownerName", label: "Tu nombre", autoComplete: "name" },
             { name: "email", label: "Email", type: "email", autoComplete: "email" },
-            { name: "password", label: "Contraseña (mínimo 10 caracteres)", type: "password", autoComplete: "new-password" },
+            { name: "password", label: "Contraseña", type: "password", autoComplete: "new-password", hint: "Mínimo 10 caracteres." },
           ]}
+          afterSubmit={
+            <>
+              Al crear tu negocio aceptas los <Link href="/terminos">Términos</Link> y el <Link href="/privacidad">Aviso de privacidad</Link>.
+            </>
+          }
         />
       </section>
       <p className="auth-foot">

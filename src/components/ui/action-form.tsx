@@ -12,6 +12,8 @@ type Field = {
   defaultValue?: string; // valor inicial (los valores ya enviados en esta sesion tienen prioridad)
   min?: number;
   max?: number;
+  hint?: string; // texto de ayuda debajo del campo
+  placeholder?: string;
 };
 
 export function ActionForm({
@@ -19,11 +21,13 @@ export function ActionForm({
   fields,
   submit,
   belowFields,
+  afterSubmit,
 }: {
   action: (prev: State, formData: FormData) => Promise<State>;
   fields: Field[];
   submit: string;
   belowFields?: ReactNode; // enlace auxiliar entre los campos y el boton (ej. "¿Olvidaste tu contraseña?")
+  afterSubmit?: ReactNode; // nota debajo del boton (ej. aceptacion de terminos)
 }) {
   // React 19 vacia el formulario tras cada envio; se conservan los campos no secretos
   const [kept, setKept] = useState<Record<string, string>>({});
@@ -56,8 +60,10 @@ export function ActionForm({
               type={f.type ?? "text"}
               autoComplete={f.autoComplete}
               inputMode={f.inputMode}
+              placeholder={f.placeholder}
               required={f.required ?? true}
             />
+            {f.hint && <span className="hint-line">{f.hint}</span>}
           </label>
         ),
       )}
@@ -66,6 +72,7 @@ export function ActionForm({
       <button type="submit" className="primary wide" disabled={pending}>
         {pending ? "Un momento…" : submit}
       </button>
+      {afterSubmit && <p className="form-note">{afterSubmit}</p>}
     </form>
   );
 }

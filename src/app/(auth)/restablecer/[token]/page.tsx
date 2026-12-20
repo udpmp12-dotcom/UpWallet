@@ -15,13 +15,13 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
           action={resetPasswordAction.bind(null, token)}
           submit="Cambiar contraseña"
           fields={[
-            { name: "password", label: "Contraseña nueva (mínimo 10 caracteres)", type: "password", autoComplete: "new-password" },
+            { name: "password", label: "Contraseña nueva", type: "password", autoComplete: "new-password", hint: "Mínimo 10 caracteres." },
             { name: "confirm", label: "Repite la contraseña", type: "password", autoComplete: "new-password" },
           ]}
         />
       </section>
       <p className="auth-foot">
-        <Link href="/olvide">Pedir otro enlace</Link>
+        <Link href="/olvide">← Pedir otro enlace</Link>
       </p>
     </>
   );

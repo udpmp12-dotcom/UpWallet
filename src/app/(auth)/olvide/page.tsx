@@ -10,7 +10,7 @@ export default function ForgotPage() {
         <ForgotForm />
       </section>
       <p className="auth-foot">
-        <Link href="/login">Volver a entrar</Link>
+        <Link href="/login">← Volver a entrar</Link>
       </p>
     </>
   );
