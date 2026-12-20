@@ -50,7 +50,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         </div>
         <form action="/dashboard/customers" role="search" className="search">
           <Icon name="search" size={18} />
-          <input name="q" type="search" defaultValue={q} placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente" maxLength={60} />
+          <input name="q" type="search" defaultValue={q} placeholder="Nombre o teléfono" aria-label="Buscar cliente" maxLength={60} />
           {filter !== "all" && <input type="hidden" name="filtro" value={filter} />}
           <button type="submit">Buscar</button>
         </form>
@@ -80,7 +80,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         ) : (
           <>
             <div style={{ overflowX: "auto" }}>
-              <table className="activity-table">
+              <table className="activity-table stack">
                 <thead>
                   <tr>
                     <th>Cliente</th>
@@ -105,10 +105,10 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                           </span>
                         </span>
                       </td>
-                      <td className="muted" style={{ whiteSpace: "nowrap" }}>
+                      <td className="muted" data-label="Teléfono" style={{ whiteSpace: "nowrap" }}>
                         {formatPhone(c.phone)}
                       </td>
-                      <td>
+                      <td data-label="Sellos">
                         {c.balance === null || c.required === null ? (
                           <span className="muted">—</span>
                         ) : (
@@ -120,13 +120,13 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                           </span>
                         )}
                       </td>
-                      <td className="muted" style={{ whiteSpace: "nowrap" }}>
+                      <td className="muted" data-label="Última visita" style={{ whiteSpace: "nowrap" }}>
                         {c.lastVisit ? <LocalTime iso={c.lastVisit.toISOString()} /> : "Sin visitas"}
                       </td>
-                      <td className="muted" style={{ whiteSpace: "nowrap" }}>
+                      <td className="muted" data-label="Cliente desde" style={{ whiteSpace: "nowrap" }}>
                         {dateFmt.format(c.createdAt)}
                       </td>
-                      <td>
+                      <td data-label="Estado">
                         {c.rewardReady ? (
                           <span className="pill ready">Premio listo</span>
                         ) : c.inactive ? (

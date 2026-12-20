@@ -959,3 +959,220 @@
 .share-qr .hint-line {
   text-align: center;
 }
+
+
+/* ======================================================================
+   Responsive: ajustes para celulares (320-480 px), tablets y pantallas tactiles
+   ====================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overflow-wrap: break-word;
+}
+.auth,
+.scan,
+.cust {
+  min-height: 100dvh;
+}
+
+/* Las rejillas no se estiran por su contenido (evita que el panel se salga en 320 px) */
+.acc-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.acc-body > *,
+.cfg-form > *,
+.cfg-stage > *,
+.link-row > * {
+  min-width: 0;
+}
+.hint-line {
+  overflow-wrap: anywhere;
+}
+.segmented.wide,
+.link-row {
+  max-width: 100%;
+}
+.segmented.wide button {
+  min-width: 0;
+  padding: 0 8px;
+}
+.qr-actions > * {
+  flex: 1 1 auto;
+}
+
+/* Escaner: el buscador de 380 px ensanchaba toda la columna en pantallas de 320 px */
+.scan-stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+.scan-stack > * {
+  min-width: 0;
+}
+.search {
+  width: 100%;
+  max-width: 380px;
+}
+.search input {
+  min-width: 0;
+}
+
+/* Menu superior: respeta la muesca y el area segura en horizontal */
+.dash .topbar-row,
+.scan-bar {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.dash main,
+.scan main,
+.auth main,
+.legal main,
+.cust main {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.auth main,
+.scan main,
+.cust main {
+  padding-bottom: max(32px, calc(env(safe-area-inset-bottom) + 16px));
+}
+
+/* Tablet: el editor de tarjetas pone la vista previa mas compacta para que el formulario no quede tan abajo */
+@media (min-width: 601px) and (max-width: 960px) {
+  .cfg-stage {
+    padding: 20px;
+  }
+  .stage-card {
+    max-width: 320px;
+  }
+  .cfg-form {
+    padding: 0 24px;
+  }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .dash .page-head h1 {
+    font-size: 1.75rem;
+  }
+  .dash .menu {
+    padding-right: 28px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    scroll-snap-type: x proximity;
+  }
+  .dash .menu a {
+    gap: 6px;
+    padding: 0 12px;
+    scroll-snap-align: center;
+  }
+  .dash .topbar-row {
+    gap: 0 8px;
+  }
+  .cfg-stage {
+    padding: 16px 12px;
+    border-radius: 20px;
+  }
+  .cfg-form {
+    padding: 0 14px;
+  }
+  .auth .panel.auth-card {
+    padding: 28px 20px 24px;
+  }
+  .auth main {
+    padding-top: 24px;
+  }
+}
+
+/* Pantallas muy angostas (iPhone SE, Android chicos) */
+@media (max-width: 360px) {
+  .dash main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .dash .page-head h1 {
+    font-size: 1.5rem;
+  }
+  .auth .panel.auth-card {
+    padding: 24px 16px 20px;
+  }
+  .qr-box {
+    width: 148px;
+    height: 148px;
+  }
+}
+
+/* Pantallas tactiles: campos de 16 px (iOS no hace zoom al enfocar) y zonas de toque de 44 px */
+@media (pointer: coarse) {
+  .dash input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):not([type="range"]),
+  .dash select,
+  .dash textarea,
+  .auth input:not([type="checkbox"]):not([type="radio"]),
+  .scan input {
+    font-size: 16px;
+  }
+  .dash .segmented button,
+  .dash .toggle a,
+  .dash .range a,
+  .segmented button {
+    min-height: 44px;
+  }
+  .cfg-form .pill-btn {
+    min-height: 44px;
+  }
+  .cfg-form .pill-btn.small {
+    min-height: 40px;
+  }
+}
+
+/* Lista de clientes en celular: cada fila se vuelve una tarjeta con sus datos en pares etiqueta / valor */
+@media (max-width: 700px) {
+  .activity-table.stack,
+  .activity-table.stack tbody,
+  .activity-table.stack tr,
+  .activity-table.stack td {
+    display: block;
+    width: 100%;
+  }
+  .activity-table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .activity-table.stack tr {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ctl);
+  }
+  .activity-table.stack td {
+    padding: 4px 0;
+    border: 0;
+  }
+  .activity-table.stack td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9375rem;
+  }
+  .activity-table.stack td[data-label]::before {
+    content: attr(data-label);
+    color: var(--slate);
+    font-size: 0.8125rem;
+  }
+  .activity-table.stack td:first-child {
+    padding-bottom: 8px;
+  }
+}
+
+/* Filtros en pastilla: si no caben en una linea, pasan a la siguiente con esquinas suaves */
+.dash .toggle {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .dash .toggle {
+    border-radius: 22px;
+  }
+}

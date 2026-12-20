@@ -71,6 +71,7 @@ nav {
   --up: #15803d;
   --down: #b91c1c;
   min-height: 100vh;
+  min-height: 100dvh;
   background: #f6f7f9;
 }
 .dash main {
@@ -1178,6 +1179,7 @@ button.linklike:hover:not(:disabled) {
 /* Pagina del cliente */
 .cust {
   min-height: 100vh;
+  min-height: 100dvh;
   background: #f6f7f9;
   padding: 16px;
 }
